@@ -61,3 +61,5 @@ The fallback exam-style calculator is provided by Desmos. When `VITE_DESMOS_API_
 made by Omar Mohamed.
 
 <!-- Deployment note: API server modules use explicit .js extensions for Node ESM resolution on Vercel. -->
+
+<!-- Deployment note: learner name validation in /api/track.ts was corrected to use Unicode letter classes and whitespace normalization. -->
