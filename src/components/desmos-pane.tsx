@@ -164,8 +164,9 @@ export function DesmosPane({ questionId, solutionExpressions, solutionSteps }: P
 
       {solutionExpressions?.length && mode === "fallback" ? (
         <p className="border-t border-line bg-papyrus px-4 py-2 text-xs leading-relaxed text-muted">
-          The calculator is still available. Automatic expression entry needs a Desmos API key
-          configured as VITE_DESMOS_API_KEY; the worked expressions are shown beside the question.
+          {DESMOS_API_KEY
+            ? "The Desmos API did not connect. The exam-style calculator is still available, and the worked expressions remain shown beside the question."
+            : "The calculator is still available. Automatic expression entry needs a Desmos API key configured as VITE_DESMOS_API_KEY; the worked expressions are shown beside the question."}
         </p>
       ) : null}
     </section>
