@@ -41,6 +41,17 @@ Run the TypeScript check with `npm run typecheck`.
 
 Import `OmarHany-2010/house-of-life` into Vercel or another Vite-compatible static host. Use build command `npm run build` and output directory `dist`. To enable automatic Desmos entry on Vercel, open Project Settings → Environment Variables, add `VITE_DESMOS_API_KEY` with your free personal-project key, enable it for the deployment environments you use, and redeploy.
 
+## Host dashboard setup
+
+The private host dashboard is available at `/host`. To enable learner activity tracking:
+
+1. In the Supabase SQL Editor, run the complete script in `supabase/host-dashboard.sql`.
+2. In Vercel Project Settings → Environment Variables, configure `VITE_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `HOST_ACCESS_CODE` for Production. The service-role key and host code must remain server-only and must never use a `VITE_` prefix.
+3. Redeploy the Vercel project.
+4. Learners enter a display name on the home page. Their answer attempts are sent to the server API; the host signs in at `/host`.
+
+The Supabase tables have row-level security enabled with no browser access policies. Only the Vercel server API uses the service-role key. Learner names are self-entered, not identity-verified. The learner tracking endpoint accepts submitted activity without an account, so do not use this as a verified attendance or identity system.
+
 ## Services
 
 The fallback exam-style calculator is provided by Desmos. When `VITE_DESMOS_API_KEY` is configured, the site uses the official Desmos API to insert solution expressions after a learner answers correctly and selects Reveal Desmos solution. Without a key, the existing exam-style embedded calculator remains available. An internet connection is needed for the calculator and web fonts. Learner answers and progress are stored on the learner's device.
