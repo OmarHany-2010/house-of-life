@@ -1,4 +1,4 @@
-import { createHostToken, env, readBody, sendError, type ApiRequest, type ApiResponse } from "../server/shared";
+import { createHostToken, env, readBody, sendError, type ApiRequest, type ApiResponse } from "../server/shared.js";
 import { timingSafeEqual } from "node:crypto";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
