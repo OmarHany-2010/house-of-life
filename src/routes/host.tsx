@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LockKeyhole, RefreshCw, Users } from "lucide-react";
 
@@ -61,7 +61,7 @@ export function HostDashboard() {
     return () => window.clearInterval(timer);
   }, [token, loadData]);
 
-  async function signIn(event: React.FormEvent<HTMLFormElement>) {
+  async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
     setError("");
@@ -136,7 +136,7 @@ export function HostDashboard() {
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Learners", stats.total],
-          ["Currently active", stats.active],
+          ["Recent activity", stats.active],
           ["Answer attempts", stats.attempts],
           ["Correct answers", stats.correct],
         ].map(([label, value]) => (
@@ -165,7 +165,7 @@ export function HostDashboard() {
                   const active = Date.now() - new Date(learner.last_seen).getTime() < 120000;
                   return (
                     <tr key={learner.session_id} className="border-t border-line">
-                      <td className="p-3 font-semibold text-ink">{learner.display_name}{active ? <span className="ml-2 rounded-full bg-success-bg px-2 py-1 text-xs text-success-ink">Active</span> : null}</td>
+                      <td className="p-3 font-semibold text-ink">{learner.display_name}{active ? <span className="ml-2 rounded-full bg-success-bg px-2 py-1 text-xs text-success-ink">Recent</span> : null}</td>
                       <td className="p-3 text-ink">{mine.length}</td><td className="p-3 text-ink">{correct}</td><td className="p-3 text-ink">{accuracy}%</td>
                       <td className="p-3 text-muted">{new Date(learner.last_seen).toLocaleString()}</td><td className="p-3 text-muted">{new Date(learner.started_at).toLocaleDateString()}</td>
                     </tr>
