@@ -30,14 +30,14 @@ const algebra: ExtremeQuestion[] = Array.from({ length: 25 }, (_, i) => {
   const n = i + 1;
   const x = n % 9 + 3;
   const a = n % 5 + 2;
-  const b = n % 4 + 2;
+  const b = 1;
   const d = n % 3 + 1;
-  const e = n % 5 + 3;
+  const e = 1;
   const p = n % 7 + 1;
   const qv = n % 6 + 2;
   const c = n % 8 + 4;
   const k = a * (x - p) / b + c - d * (x + qv) / e;
-  const rhsK = Number(k.toFixed(4));
+  const rhsK = k;
   const fmt = (v: number) => Number(v.toFixed(4)).toString();
   return make(
     `ea${String(n + 25).padStart(2, "0")}`, "Algebra", "Multi-step rational linear equation",
