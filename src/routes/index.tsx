@@ -17,12 +17,26 @@ const icons = {
 function Home() {
   const [learner, setLearner] = useState<LearnerIdentity | null>(null);
   const [learnerName, setLearnerName] = useState("");
+  const [joinStatus, setJoinStatus] = useState("");
   useEffect(() => setLearner(getLearnerIdentity()), []);
-  function joinPractice(event: FormEvent<HTMLFormElement>) {
+  async function joinPractice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleaned = learnerName.trim().replace(/\s+/g, " ");
     if (cleaned.length < 2 || cleaned.length > 60) return;
-    setLearner(saveLearnerName(cleaned));
+    const identity = saveLearnerName(cleaned);
+    setLearner(identity);
+    setJoinStatus("Registering your check-in…");
+    try {
+      const response = await fetch("/api/join", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(identity),
+      });
+      if (!response.ok) throw new Error("Check-in failed");
+      setJoinStatus("You are checked in. Your name is visible to the session host.");
+    } catch {
+      setJoinStatus("Your name is saved on this device, but check-in could not reach the host. Try refreshing.");
+    }
   }
   const attempts = useDesk((state) => state.attempts);
   const clearProgress = useDesk((state) => state.clearProgress);
@@ -47,6 +61,7 @@ function Home() {
           </form>
         )}
         <p className="mt-2 text-xs text-muted">Only the name you enter and your practice answers are recorded. Use a name you are comfortable sharing with the session host.</p>
+        {joinStatus ? <p className="mt-2 text-xs text-muted" role="status">{joinStatus}</p> : null}
       </section>
       <section className="grid items-end gap-6 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
