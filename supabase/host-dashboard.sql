@@ -28,6 +28,13 @@ create index if not exists learners_last_seen_idx
 alter table public.learners enable row level security;
 alter table public.learner_attempts enable row level security;
 
+-- The server-only Vercel API uses SUPABASE_SERVICE_ROLE_KEY.
+-- RLS bypass does not replace SQL table privileges, so grant only the
+-- operations used by the server endpoints. Do not grant these to anon/authenticated.
+grant usage on schema public to service_role;
+grant select, insert, update on table public.learners to service_role;
+grant select, insert on table public.learner_attempts to service_role;
+
 -- Intentionally create no anon/authenticated policies.
--- Browser clients cannot read or write these tables. Only the private Vercel
+-- Browser clients cannot read or write these tables. The private Vercel
 -- API uses the server-only SUPABASE_SERVICE_ROLE_KEY.
