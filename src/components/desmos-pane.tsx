@@ -125,11 +125,11 @@ export function DesmosPane({ questionId, solutionExpressions, solutionSteps }: P
   }, [mode, questionId, solutionExpressions, solutionSteps]);
 
   return (
-    <section className="flex h-96 flex-col overflow-hidden rounded-card border border-line bg-sheet lg:h-[calc(100dvh-10rem)] lg:min-h-96">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+    <section className="desmos-shell flex h-96 flex-col overflow-hidden rounded-2xl lg:h-[calc(100dvh-10rem)] lg:min-h-96">
+      <div className="desmos-heading flex items-center justify-between gap-3 px-4 py-3">
         <div className="min-w-0">
-          <h2 className="font-display text-base tracking-wide text-ink">Graphing calculator</h2>
-          <p className="text-sm text-muted">
+          <h2 className="font-display text-base tracking-wide">Graphing calculator</h2>
+          <p className="text-sm opacity-70">
             {mode === "api"
               ? "Desmos is connected. Revealed solution expressions appear automatically."
               : mode === "loading"
