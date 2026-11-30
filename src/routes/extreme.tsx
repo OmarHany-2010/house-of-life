@@ -8,11 +8,11 @@ import { extremeQuestions, type ExtremeCategory, type ExtremeQuestion } from "@/
 export const Route = createFileRoute("/extreme")({ component: ExtremeChallenge });
 
 type AnswerRecord = { choice: string; correct: boolean };
-type FilterCategory = "All 100" | ExtremeCategory;
+type FilterCategory = "All 200" | ExtremeCategory;
 const STORAGE_KEY = "mastering-sat-extreme-progress-v1";
 
 const filters: FilterCategory[] = [
-  "All 100",
+  "All 200",
   "Algebra",
   "Advanced Math",
   "Problem Solving & Data Analysis",
@@ -31,7 +31,7 @@ function readSavedAnswers(): Record<string, AnswerRecord> {
 }
 
 function ExtremeChallenge() {
-  const [filter, setFilter] = useState<FilterCategory>("All 100");
+  const [filter, setFilter] = useState<FilterCategory>("All 200");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, AnswerRecord>>(readSavedAnswers);
   const [draftChoice, setDraftChoice] = useState<string | null>(null);
@@ -39,7 +39,7 @@ function ExtremeChallenge() {
   const [showDesmos, setShowDesmos] = useState(false);
 
   const filteredQuestions = useMemo(
-    () => filter === "All 100"
+    () => filter === "All 200"
       ? extremeQuestions
       : extremeQuestions.filter((question) => question.category === filter),
     [filter],
@@ -125,7 +125,7 @@ function ExtremeChallenge() {
               <p className="home-kicker">The highest difficulty collection</p>
               <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-.035em] text-[#fff8e9] sm:text-4xl lg:text-5xl">
                 Extreme Challenge
-                <span className="block text-[#dfbd82]">100 questions. No easy shortcuts.</span>
+                <span className="block text-[#dfbd82]">200 questions. No easy shortcuts.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">
                 Original, extra-difficult SAT Math practice across all four domains. Every question includes a detailed solution and a separate Desmos walkthrough.
@@ -134,7 +134,7 @@ function ExtremeChallenge() {
             <div className="extreme-score-grid grid min-w-[220px] grid-cols-2 gap-2">
               <div className="rounded-xl border border-white/15 bg-white/[.06] p-4">
                 <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-white/50">Answered</p>
-                <p className="mt-2 font-display text-3xl tabular-nums text-[#f2d49f]">{answeredCount}<span className="text-lg text-white/40"> / 100</span></p>
+                <p className="mt-2 font-display text-3xl tabular-nums text-[#f2d49f]">{answeredCount}<span className="text-lg text-white/40"> / 200</span></p>
               </div>
               <div className="rounded-xl border border-white/15 bg-white/[.06] p-4">
                 <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-white/50">Correct</p>
@@ -146,7 +146,7 @@ function ExtremeChallenge() {
             <div className="h-full rounded-full bg-gradient-to-r from-[#438b83] via-[#bd914d] to-[#ead39e] transition-[width] duration-500" style={{ width: `${answeredCount}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-white/50">
-            <span>{answeredCount} of 100 completed</span>
+            <span>{answeredCount} of 200 completed</span>
             <span>{correctCount} correct · {answeredCount - correctCount} incorrect</span>
           </div>
         </section>
@@ -171,7 +171,7 @@ function ExtremeChallenge() {
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter extreme questions by domain">
             {filters.map((item) => {
               const selected = filter === item;
-              const count = item === "All 100"
+              const count = item === "All 200"
                 ? 100
                 : extremeQuestions.filter((question) => question.category === item).length;
               return (
@@ -401,6 +401,22 @@ function ExtremeChallenge() {
           )}
         </Reveal>
       </div>
+
+      <Reveal delay={150}>
+        <section className="rounded-2xl border border-[#bd914d]/30 bg-[#fff9ed]/75 p-5 sm:p-7">
+          <p className="eyebrow">More practice from the source</p>
+          <h2 className="mt-2 font-display text-2xl text-ink">Explore Aniko’s original challenge sets</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+            These links open Aniko’s own materials. The questions on this page are original practice inspired by the same SAT Math domains, not copied from those sets.
+          </p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            <li><a className="font-semibold text-lapis underline underline-offset-4" href="https://www.aniko.ai/free-resources/sat/math/challenges/200-super-hard-sat-math-questions" target="_blank" rel="noreferrer">200 Super-Hard SAT Math Questions</a></li>
+            <li><a className="font-semibold text-lapis underline underline-offset-4" href="https://www.aniko.ai/free-resources/sat/math/challenges/50-super-hard-sat-problem-solving-data-analysis-questions" target="_blank" rel="noreferrer">50 Problem Solving & Data Analysis Questions</a></li>
+            <li><a className="font-semibold text-lapis underline underline-offset-4" href="https://www.aniko.ai/free-resources/sat/math/challenges/25-super-hard-sat-advanced-math-questions" target="_blank" rel="noreferrer">25 Advanced Math Questions</a></li>
+            <li><a className="font-semibold text-lapis underline underline-offset-4" href="https://www.aniko.ai/free-resources/sat/math/challenges/25-super-hard-sat-geometry-trigonometry-questions" target="_blank" rel="noreferrer">25 Geometry & Trigonometry Questions</a></li>
+          </ul>
+        </section>
+      </Reveal>
     </div>
   );
 }
