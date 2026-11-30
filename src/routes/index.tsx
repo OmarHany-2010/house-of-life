@@ -70,7 +70,7 @@ function Home() {
     event.preventDefault();
     const cleaned = learnerName.trim().replace(/\s+/g, " ");
     if (cleaned.length < 2 || cleaned.length > 60) return;
-    const identity = saveLearnerName(cleaned);
+    const identity = saveLearnerName(cleaned, leaderboardOptIn);
     setLearner(identity);
     setJoinStatus("Registering your check-in…");
     try {
