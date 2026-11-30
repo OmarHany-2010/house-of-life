@@ -16,19 +16,21 @@ function Problem() {
   const clearAttempt = useDesk((state) => state.clearAttempt);
   const [picked, setPicked] = useState<string | null>(attempt?.choice ?? null);
   const [revealDesmos, setRevealDesmos] = useState(false);
+  const tries = attempt ? (attempt.tries ?? 1) : 0;
+  const retryAvailable = Boolean(attempt && !attempt.correct && tries < 2);
+  const locked = Boolean(attempt) && !retryAvailable;
+  const showFinalAnswer = Boolean(attempt && (attempt.correct || tries >= 2));
 
   useEffect(() => {
-    setPicked(attempt?.choice ?? null);
+    setPicked(retryAvailable ? null : attempt?.choice ?? null);
     setRevealDesmos(false);
-  }, [id, attempt?.choice]);
+  }, [id, attempt?.choice, retryAvailable]);
 
   if (!question) {
     return (
       <div className="space-y-3">
         <h1 className="font-display text-3xl">This problem is not in the hall</h1>
-        <Link to="/" className="font-semibold text-lapis">
-          Return home
-        </Link>
+        <Link to="/" className="font-semibold text-lapis">Return home</Link>
       </div>
     );
   }
@@ -38,10 +40,9 @@ function Problem() {
   const index = siblings.findIndex((item) => item.id === question.id);
   const prev = index > 0 ? siblings[index - 1] : undefined;
   const next = index < siblings.length - 1 ? siblings[index + 1] : undefined;
-  const locked = Boolean(attempt);
 
   function submit() {
-    if (!picked || !question) return;
+    if (!picked || !question || locked) return;
     record(question.id, picked, picked === question.answer);
   }
 
@@ -59,16 +60,13 @@ function Problem() {
         <h1 className="text-xl leading-relaxed font-semibold text-ink">{question.stem}</h1>
         {question.lines ? (
           <div className="space-y-1 rounded-md border border-line bg-papyrus px-4 py-3 font-display text-lg">
-            {question.lines.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
+            {question.lines.map((line) => <p key={line}>{line}</p>)}
           </div>
         ) : null}
         <div className="space-y-2" role="radiogroup" aria-label="Answer choices">
           {question.choices.map((choice) => {
             const selected = picked === choice.id;
-            const show = locked && (choice.id === question.answer || choice.id === attempt?.choice);
-            const correctChoice = locked && choice.id === question.answer;
+            const correctChoice = showFinalAnswer && choice.id === question.answer;
             const wrongPick = Boolean(attempt && !attempt.correct && choice.id === attempt.choice);
             return (
               <button
@@ -88,18 +86,25 @@ function Problem() {
                         : "border-line bg-sheet text-ink"
                 }`}
               >
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-line font-display text-sm">
-                  {choice.id}
-                </span>
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-line font-display text-sm">{choice.id}</span>
                 <span className="flex-1">{choice.text}</span>
-                {show && correctChoice ? <><span className="ml-auto text-xs font-semibold">Correct answer</span><Check className="size-4 shrink-0" aria-hidden="true" /></> : null}
-                {wrongPick ? <><span className="ml-auto text-xs font-semibold">Your answer</span><X className="size-4 shrink-0" aria-hidden="true" /></> : null}
+                {correctChoice ? <><span className="ml-auto text-xs font-semibold">Correct answer</span><Check className="size-4 shrink-0" aria-hidden="true" /></> : null}
+                {wrongPick ? <><span className="ml-auto text-xs font-semibold">Previous answer</span><X className="size-4 shrink-0" aria-hidden="true" /></> : null}
               </button>
             );
           })}
         </div>
         <div className="flex flex-wrap gap-2">
-          {locked ? (
+          {!locked ? (
+            <button
+              type="button"
+              disabled={!picked}
+              className="inline-flex h-11 items-center rounded-md bg-ink px-4 text-sm font-semibold text-papyrus disabled:opacity-40"
+              onClick={submit}
+            >
+              {retryAvailable ? "Check second answer" : "Check answer"}
+            </button>
+          ) : (
             <button
               type="button"
               className="inline-flex h-11 items-center rounded-md border border-line px-4 text-sm font-semibold text-ink"
@@ -107,34 +112,24 @@ function Problem() {
             >
               Try again
             </button>
-          ) : (
-            <button
-              type="button"
-              disabled={!picked}
-              className="inline-flex h-11 items-center rounded-md bg-ink px-4 text-sm font-semibold text-papyrus disabled:opacity-40"
-              onClick={submit}
-            >
-              Check answer
-            </button>
           )}
+          <button
+            type="button"
+            aria-expanded={revealDesmos}
+            disabled={!attempt}
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors enabled:hover:border-lapis enabled:hover:text-lapis disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={() => setRevealDesmos((current) => !current)}
+          >
+            {revealDesmos ? "Hide Desmos solution" : "Reveal Desmos solution"}
+          </button>
           {prev ? (
-            <Link
-              to="/q/$id"
-              params={{ id: prev.id }}
-              className="inline-flex h-11 items-center gap-1 rounded-md border border-line px-3 text-sm font-semibold text-ink"
-            >
-              <ChevronLeft className="size-4" aria-hidden="true" />
-              Previous
+            <Link to="/q/$id" params={{ id: prev.id }} className="inline-flex h-11 items-center gap-1 rounded-md border border-line px-3 text-sm font-semibold text-ink">
+              <ChevronLeft className="size-4" aria-hidden="true" /> Previous
             </Link>
           ) : null}
           {next ? (
-            <Link
-              to="/q/$id"
-              params={{ id: next.id }}
-              className="inline-flex h-11 items-center gap-1 rounded-md border border-line px-3 text-sm font-semibold text-ink"
-            >
-              Next
-              <ChevronRight className="size-4" aria-hidden="true" />
+            <Link to="/q/$id" params={{ id: next.id }} className="inline-flex h-11 items-center gap-1 rounded-md border border-line px-3 text-sm font-semibold text-ink">
+              Next <ChevronRight className="size-4" aria-hidden="true" />
             </Link>
           ) : null}
         </div>
@@ -142,53 +137,47 @@ function Problem() {
           <div className="space-y-4 border-t border-line pt-4">
             <div className={attempt.correct ? "rounded-md border border-success-border bg-success-bg px-4 py-3" : "rounded-md border border-danger-border bg-danger-bg px-4 py-3"}>
               <p className={attempt.correct ? "font-semibold text-success-ink" : "font-semibold text-danger-ink"}>
-                {attempt.correct ? "Correct — well done." : "Not quite. The correct answer is highlighted in green."}
+                {attempt.correct
+                  ? "Correct — well done."
+                  : retryAvailable
+                    ? "Not quite. You have one more chance — try a different answer."
+                    : "Not quite. Review the correct answer and solution below."}
               </p>
-              <p className={attempt.correct ? "mt-1 text-sm text-success-ink" : "mt-1 text-sm text-danger-ink"}>
-                {question.why}
-              </p>
+              {showFinalAnswer ? (
+                <p className={attempt.correct ? "mt-1 text-sm text-success-ink" : "mt-1 text-sm text-danger-ink"}>{question.why}</p>
+              ) : null}
             </div>
-            {attempt.correct ? (
-              <div className="space-y-3">
-                <button
-                  type="button"
-                  aria-expanded={revealDesmos}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-4 py-2 text-sm font-semibold text-papyrus transition-colors hover:bg-lapis"
-                  onClick={() => setRevealDesmos((current) => !current)}
-                >
-                  {revealDesmos ? "Hide Desmos solution" : "Reveal Desmos solution"}
-                </button>
-                {revealDesmos ? (
-                  <div className="space-y-3 rounded-md border border-line bg-papyrus p-4">
-                    <p className="text-sm font-semibold tracking-widest text-lapis uppercase">Desmos walkthrough</p>
-                    <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed text-ink">
-                      {question.desmos.map((step) => (
-                        <li key={step}>{step}</li>
+            {revealDesmos ? (
+              <div className="space-y-3 rounded-md border border-line bg-papyrus p-4">
+                <p className="text-sm font-semibold tracking-widest text-lapis uppercase">Desmos walkthrough</p>
+                <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed text-ink">
+                  {question.desmos.map((step) => <li key={step}>{step}</li>)}
+                </ol>
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted">Expressions for the calculator</p>
+                  {getDesmosSolution(question.id).length ? (
+                    <ol className="list-decimal space-y-1 pl-5">
+                      {getDesmosSolution(question.id).map((expression, index) => (
+                        <li key={index}><code className="break-all rounded bg-sheet px-1.5 py-1 text-sm text-ink">{expression}</code></li>
                       ))}
                     </ol>
-                    <div>
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted">Expressions for the calculator</p>
-                      {getDesmosSolution(question.id).length ? (
-                        <ol className="list-decimal space-y-1 pl-5">
-                          {getDesmosSolution(question.id).map((expression, index) => (
-                            <li key={index}><code className="break-all rounded bg-sheet px-1.5 py-1 text-sm text-ink">{expression}</code></li>
-                          ))}
-                        </ol>
-                      ) : (
-                        <p className="text-sm text-muted">This is a reasoning question; a graphing expression is not needed.</p>
-                      )}
-                    </div>
-                  </div>
-                ) : null}
+                  ) : (
+                    <p className="text-sm text-muted">This is a reasoning question; a graphing expression is not needed.</p>
+                  )}
+                </div>
               </div>
             ) : null}
           </div>
         ) : (
-          <p className="text-sm text-muted">Answer first. A correct answer unlocks the optional Desmos walkthrough.</p>
+          <p className="text-sm text-muted">Choose an answer and check it. The Desmos solution button will unlock after your first attempt.</p>
         )}
       </article>
       <div className="lg:sticky lg:top-4">
-        <DesmosPane questionId={question.id} solutionExpressions={attempt?.correct && revealDesmos ? getDesmosSolution(question.id) : undefined} solutionSteps={attempt?.correct && revealDesmos ? question.desmos : undefined} />
+        <DesmosPane
+          questionId={question.id}
+          solutionExpressions={attempt && revealDesmos ? getDesmosSolution(question.id) : undefined}
+          solutionSteps={attempt && revealDesmos ? question.desmos : undefined}
+        />
       </div>
     </div>
   );
