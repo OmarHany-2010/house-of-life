@@ -1,0 +1,160 @@
+import { useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { DesmosPane } from "@/components/desmos-pane";
+import { domainById, questionById, questionsIn } from "@/data/questions";
+import { useDesk } from "@/lib/desk";
+
+export const Route = createFileRoute("/q/$id")({ component: Problem });
+
+function Problem() {
+  const { id } = Route.useParams();
+  const question = questionById(id);
+  const attempt = useDesk((state) => state.attempts[id]);
+  const record = useDesk((state) => state.record);
+  const clearAttempt = useDesk((state) => state.clearAttempt);
+  const [picked, setPicked] = useState<string | null>(attempt?.choice ?? null);
+
+  useEffect(() => {
+    setPicked(attempt?.choice ?? null);
+  }, [id, attempt?.choice]);
+
+  if (!question) {
+    return (
+      <div className="space-y-3">
+        <h1 className="font-display text-3xl">This problem is not in the hall</h1>
+        <Link to="/" className="font-semibold text-lapis">
+          Return home
+        </Link>
+      </div>
+    );
+  }
+
+  const domain = domainById(question.domain);
+  const siblings = questionsIn(question.domain);
+  const index = siblings.findIndex((item) => item.id === question.id);
+  const prev = index > 0 ? siblings[index - 1] : undefined;
+  const next = index < siblings.length - 1 ? siblings[index + 1] : undefined;
+  const locked = Boolean(attempt);
+
+  function submit() {
+    if (!picked || !question) return;
+    record(question.id, picked, picked === question.answer);
+  }
+
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <article className="space-y-4 rounded-card border border-line bg-sheet p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Link to="/practice/$domain" params={{ domain: question.domain }} className="text-sm font-semibold text-lapis">
+            {domain?.title} · {index + 1} of {siblings.length}
+          </Link>
+          <span className="text-sm font-semibold tracking-wide text-gold uppercase">
+            {question.skill} · {question.difficulty}
+          </span>
+        </div>
+        <h1 className="text-xl leading-relaxed font-semibold text-ink">{question.stem}</h1>
+        {question.lines ? (
+          <div className="space-y-1 rounded-md border border-line bg-papyrus px-4 py-3 font-display text-lg">
+            {question.lines.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+        ) : null}
+        <div className="space-y-2" role="radiogroup" aria-label="Answer choices">
+          {question.choices.map((choice) => {
+            const selected = picked === choice.id;
+            const show = locked && (choice.id === question.answer || choice.id === attempt?.choice);
+            const correctChoice = locked && choice.id === question.answer;
+            const wrongPick = Boolean(attempt && !attempt.correct && choice.id === attempt.choice);
+            return (
+              <button
+                key={choice.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                disabled={locked}
+                onClick={() => setPicked(choice.id)}
+                className={`flex min-h-12 w-full items-center gap-3 rounded-md border px-3 py-2 text-left text-base ${
+                  correctChoice
+                    ? "border-lapis bg-papyrus text-ink"
+                    : wrongPick
+                      ? "border-ink bg-papyrus text-ink"
+                      : selected
+                        ? "border-gold bg-papyrus text-ink"
+                        : "border-line bg-sheet text-ink"
+                }`}
+              >
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-line font-display text-sm">
+                  {choice.id}
+                </span>
+                <span className="flex-1">{choice.text}</span>
+                {show && correctChoice ? <Check className="size-4 text-lapis" aria-hidden="true" /> : null}
+                {wrongPick ? <X className="size-4 text-ink" aria-hidden="true" /> : null}
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {locked ? (
+            <button
+              type="button"
+              className="inline-flex h-11 items-center rounded-md border border-line px-4 text-sm font-semibold text-ink"
+              onClick={() => clearAttempt(question.id)}
+            >
+              Try again
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!picked}
+              className="inline-flex h-11 items-center rounded-md bg-ink px-4 text-sm font-semibold text-papyrus disabled:opacity-40"
+              onClick={submit}
+            >
+              Check answer
+            </button>
+          )}
+          {prev ? (
+            <Link
+              to="/q/$id"
+              params={{ id: prev.id }}
+              className="inline-flex h-11 items-center gap-1 rounded-md border border-line px-3 text-sm font-semibold text-ink"
+            >
+              <ChevronLeft className="size-4" aria-hidden="true" />
+              Previous
+            </Link>
+          ) : null}
+          {next ? (
+            <Link
+              to="/q/$id"
+              params={{ id: next.id }}
+              className="inline-flex h-11 items-center gap-1 rounded-md border border-line px-3 text-sm font-semibold text-ink"
+            >
+              Next
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </Link>
+          ) : null}
+        </div>
+        {attempt ? (
+          <div className="space-y-3 border-t border-line pt-4">
+            <p className="font-display text-lg text-ink">{attempt.correct ? "Correct." : "Not yet."}</p>
+            <p className="leading-relaxed text-ink">{question.why}</p>
+            <div>
+              <p className="text-sm font-semibold tracking-widest text-lapis uppercase">Type this in Desmos</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-ink">
+                {question.desmos.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-muted">Answer first. The keystrokes appear after you check, so the calculator does not give the result away.</p>
+        )}
+      </article>
+      <div className="lg:sticky lg:top-4">
+        <DesmosPane />
+      </div>
+    </div>
+  );
+}

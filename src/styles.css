@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-papyrus: #f4ead4;
+  --color-sheet: #fbf6ea;
+  --color-ink: #241c14;
+  --color-muted: #5c4a38;
+  --color-gold: #8a6420;
+  --color-lapis: #1e4d6b;
+  --color-line: #ddcfb0;
+  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  --font-display: "Cinzel", "Palatino Linotype", serif;
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-papyrus);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-gold) 35%, white);
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
