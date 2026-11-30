@@ -16,13 +16,38 @@ function make(
   const shift = (Number(id.match(/(\d+)$/)?.[1] ?? 1) * 7) % 4;
   const ordered = [...texts.slice(1)];
   ordered.splice(shift, 0, texts[0]);
+  const deeperReasoning: Record<ExtremeQuestion["category"], string[]> = {
+    "Algebra": [
+      "Why this method works: an equation states that two expressions have the same value. Applying the same operation to both sides preserves that equality.",
+      "Keep the variable terms together and the constant terms together; this makes the coefficient of the variable visible and prevents sign errors.",
+      "Verification: substitute the proposed value into the original, unexpanded equation—not just the rearranged line—and compare the two sides."
+    ],
+    "Advanced Math": [
+      "Key structure: the coefficients of a monic quadratic encode the sum and product of its roots. This is often faster and more reliable than calculating the roots individually.",
+      "The identity (r + s)² = r² + 2rs + s² can be rearranged to isolate the requested sum of squares.",
+      "Check the arithmetic independently: square the root-sum first, then subtract twice the root-product. Do not confuse (r + s)² with r² + s²."
+    ],
+    "Problem Solving & Data Analysis": [
+      "Interpretation: a group mean represents that group's total divided by its group size. Therefore, recover each group's total before combining the groups.",
+      "Why a simple average is wrong: the two groups may contain different numbers of observations, so their means do not have equal influence on the combined result.",
+      "Reasonableness check: the combined mean must lie between the two group means, and it should be closer to the mean of the larger group."
+    ],
+    "Geometry & Trigonometry": [
+      "Geometric meaning: the horizontal and vertical changes form perpendicular legs of a right triangle whose hypotenuse is the segment joining the points.",
+      "The Pythagorean theorem adds the squares of those perpendicular changes; take one square root only after adding them.",
+      "Exact-answer check: simplify the radical when possible. A decimal approximation is useful for checking, but it does not replace an exact radical when the question asks for exact length."
+    ]
+  };
   return {
     id, category, skill, stem,
     choices: ordered.map((text, i) => ({ id: letters[i], text })),
     answer: letters[shift],
-    solution,
+    solution: [...solution, ...deeperReasoning[category]],
     desmosExpressions: expressions,
-    desmosSteps,
+    desmosSteps: [
+      ...desmosSteps,
+      "Use the graph as an independent check of the algebraic result; a visual intersection or decimal readout is confirmation, not a substitute for exact reasoning."
+    ],
   };
 }
 
