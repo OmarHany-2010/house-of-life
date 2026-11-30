@@ -4,8 +4,8 @@ An Ancient Egypt-inspired SAT Math practice hall with original questions, a Desm
 
 ## What's inside
 
-- **100 original SAT-style questions** across Algebra, Advanced Math, Problem Solving & Data Analysis, and Geometry & Trigonometry.
-- 36 core questions, 48 high-difficulty challenge questions (12 per domain), and 16 Desmos-technique questions (4 per domain).
+- **200 original SAT-style questions** across Algebra, Advanced Math, Problem Solving & Data Analysis, and Geometry & Trigonometry.
+- 36 core questions, 48 high-difficulty challenge questions (12 per domain), 16 Desmos-technique questions (4 per domain), and 100 additional framework-aligned questions (25 per domain).
 - Easy, medium, and hard practice filters within each topic.
 - Multiple-choice answer checking with step-by-step explanations.
 - Desmos graphing calculator beside each question, plus suggested Desmos steps after answering.
