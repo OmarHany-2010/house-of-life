@@ -299,7 +299,8 @@ function ExtremeChallenge() {
 
               {record && showSolution ? (
                 <section className="mt-5 rounded-xl border border-[#bd914d]/30 bg-[#f7edda]/70 p-4 sm:p-5">
-                  <p className="eyebrow">Very detailed worked solution</p>\n                  <p className="mt-2 text-sm leading-relaxed text-muted">Follow the full derivation, understand why each step is valid, and use the final checks to catch common reasoning and calculation errors.</p>
+                  <p className="eyebrow">Very detailed worked solution</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">Follow the full derivation, understand why each step is valid, and use the final checks to catch common reasoning and calculation errors.</p>
                   <ol className="mt-3 space-y-3">
                     {active.solution.map((step, index) => (
                       <li key={index} className="flex gap-3 text-sm leading-relaxed text-ink">
