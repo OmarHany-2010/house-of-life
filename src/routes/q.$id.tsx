@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getLearnerIdentity } from "@/lib/learner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { DesmosPane } from "@/components/desmos-pane";
@@ -16,6 +17,7 @@ function Problem() {
   const clearAttempt = useDesk((state) => state.clearAttempt);
   const [picked, setPicked] = useState<string | null>(attempt?.choice ?? null);
   const [revealDesmos, setRevealDesmos] = useState(false);
+  const [trackingMessage, setTrackingMessage] = useState("");
   const tries = attempt ? (attempt.tries ?? 1) : 0;
   const retryAvailable = Boolean(attempt && !attempt.correct && tries < 2);
   const locked = Boolean(attempt) && !retryAvailable;
@@ -41,9 +43,28 @@ function Problem() {
   const prev = index > 0 ? siblings[index - 1] : undefined;
   const next = index < siblings.length - 1 ? siblings[index + 1] : undefined;
 
-  function submit() {
+  async function submit() {
     if (!picked || !question || locked) return;
-    record(question.id, picked, picked === question.answer);
+    const learner = getLearnerIdentity();
+    if (!learner) {
+      setTrackingMessage("Please return to the main page and join practice with your name before answering.");
+      return;
+    }
+    const isCorrect = picked === question.answer;
+    const attemptNumber = tries + 1;
+    record(question.id, picked, isCorrect);
+    setTrackingMessage("Saving your answer to the host dashboard…");
+    try {
+      const response = await fetch("/api/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: learner.sessionId, name: learner.name, questionId: question.id, choice: picked, correct: isCorrect, attemptNumber }),
+      });
+      if (!response.ok) throw new Error("Tracking request failed");
+      setTrackingMessage("Your answer was saved for the host.");
+    } catch {
+      setTrackingMessage("Your answer is saved on this device, but could not be sent to the host. Please check your connection.");
+    }
   }
 
   return (
@@ -133,6 +154,7 @@ function Problem() {
             </Link>
           ) : null}
         </div>
+        {trackingMessage ? <p className="text-xs text-muted" role="status">{trackingMessage}</p> : null}
         {attempt ? (
           <div className="space-y-4 border-t border-line pt-4">
             <div className={attempt.correct ? "rounded-md border border-success-border bg-success-bg px-4 py-3" : "rounded-md border border-danger-border bg-danger-bg px-4 py-3"}>
