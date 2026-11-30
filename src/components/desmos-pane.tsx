@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from "react";
 const CALCULATOR = "https://www.desmos.com/testing/collegeboard/graphing";
 const DESMOS_API_KEY = import.meta.env.VITE_DESMOS_API_KEY?.trim();
 
-type ExpressionState = { id: string; latex: string };
+type ExpressionState =
+  | { id: string; latex: string }
+  | { id: string; type: "text"; text: string };
 type DesmosCalculator = {
   setExpressions: (expressions: ExpressionState[]) => void;
   removeExpressions: (expressions: { id: string }[]) => void;
@@ -50,9 +52,10 @@ function loadDesmosApi(apiKey: string): Promise<void> {
 type Props = {
   questionId: string;
   solutionExpressions?: string[];
+  solutionSteps?: string[];
 };
 
-export function DesmosPane({ questionId, solutionExpressions }: Props) {
+export function DesmosPane({ questionId, solutionExpressions, solutionSteps }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const calculatorRef = useRef<DesmosCalculator | null>(null);
   const previousSolutionIds = useRef<string[]>([]);
@@ -102,16 +105,24 @@ export function DesmosPane({ questionId, solutionExpressions }: Props) {
       previousSolutionIds.current = [];
     }
 
-    if (!solutionExpressions?.length) return;
+    if (!solutionExpressions?.length && !solutionSteps?.length) return;
 
-    const expressions = solutionExpressions.map((latex, index) => ({
+    const expressions: ExpressionState[] = (solutionExpressions ?? []).map((latex, index) => ({
       id: "house_of_life_solution_" + (index + 1),
       latex,
     }));
 
+    if (solutionSteps?.length) {
+      expressions.push({
+        id: "house_of_life_solution_walkthrough",
+        type: "text",
+        text: solutionSteps.map((step, index) => (index + 1) + ". " + step).join("\\n"),
+      });
+    }
+
     calculator.setExpressions(expressions);
     previousSolutionIds.current = expressions.map((expression) => expression.id);
-  }, [mode, questionId, solutionExpressions]);
+  }, [mode, questionId, solutionExpressions, solutionSteps]);
 
   return (
     <section className="flex h-96 flex-col overflow-hidden rounded-card border border-line bg-sheet lg:h-[calc(100dvh-10rem)] lg:min-h-96">
