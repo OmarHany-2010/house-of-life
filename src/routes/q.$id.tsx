@@ -188,7 +188,7 @@ function Problem() {
         )}
       </article>
       <div className="lg:sticky lg:top-4">
-        <DesmosPane questionId={question.id} solutionExpressions={attempt?.correct && revealDesmos ? getDesmosSolution(question.id) : undefined} />
+        <DesmosPane questionId={question.id} solutionExpressions={attempt?.correct && revealDesmos ? getDesmosSolution(question.id) : undefined} solutionSteps={attempt?.correct && revealDesmos ? question.desmos : undefined} />
       </div>
     </div>
   );
