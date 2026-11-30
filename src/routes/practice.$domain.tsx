@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Clock3, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock3, RotateCcw, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { formatElapsed } from "@/components/question-timing";
 import { domainById, questionsIn, type Difficulty } from "@/data/questions";
@@ -10,9 +10,9 @@ export const Route = createFileRoute("/practice/$domain")({ component: Hall });
 
 const filters: { id: "all" | Difficulty; label: string }[] = [
   { id: "all", label: "All questions" },
-  { id: "easy", label: "Easy" },
-  { id: "medium", label: "Medium" },
-  { id: "hard", label: "Hard" },
+  { id: "easy", label: "Foundation" },
+  { id: "medium", label: "Developing" },
+  { id: "hard", label: "Challenge" },
 ];
 
 function Hall() {
@@ -28,8 +28,8 @@ function Hall() {
   if (!domain) {
     return (
       <div className="egyptian-panel mx-auto max-w-2xl space-y-3 p-6">
-        <h1 className="font-display text-3xl">That hall is not on the map</h1>
-        <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-lapis">Return to the hall</Link>
+        <h1 className="font-display text-3xl">This hall is not on the map</h1>
+        <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-lapis">Return to the entrance</Link>
       </div>
     );
   }
@@ -50,53 +50,56 @@ function Hall() {
   }
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-8 sm:space-y-10">
       <Reveal>
-        <section className="hero-surface rounded-[1.4rem] p-6 shadow-panel sm:p-8">
-          <Link to="/" className="inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-white/75 transition-colors hover:text-white">
-            <ArrowLeft className="size-4" aria-hidden="true" /> All halls
+        <section className="practice-hero p-6 sm:p-9 lg:p-10">
+          <Link to="/" className="inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-white/65 transition-colors hover:text-[#efd39e]">
+            <ArrowLeft className="size-4" aria-hidden="true" /> Return to the entrance
           </Link>
-          <div className="mt-5 flex flex-wrap items-end justify-between gap-5">
-            <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-bold uppercase tracking-[.22em] text-[#d8bd86]">Per Ankh · practice hall</p>
-              <h1 className="font-display text-3xl leading-tight text-white sm:text-4xl">{domain.title}</h1>
-              <p className="max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">{domain.blurb}</p>
-              <p className="text-sm font-semibold text-[#d4bd8d]">{domain.focus}</p>
-            </div>
-            <div className="grid min-w-52 grid-cols-2 gap-2">
-              <div className="rounded-xl border border-white/15 bg-white/10 p-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/55">Completed</p>
-                <p className="mt-1 font-display text-2xl tabular-nums text-white">{completedCount}<span className="text-base text-white/50"> / {allQuestions.length}</span></p>
-              </div>
-              <div className="rounded-xl border border-white/15 bg-white/10 p-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/55">Total time</p>
-                <p className="mt-1 font-display text-2xl tabular-nums text-white">{formatElapsed(totalTime)}</p>
+          <div className="relative z-10 mt-6 grid gap-7 lg:grid-cols-[1fr_330px] lg:items-end">
+            <div className="max-w-3xl space-y-4">
+              <p className="home-kicker">House {String(allQuestions.length).padStart(2, "0")} · the practice collection</p>
+              <h1 className="font-display text-3xl font-semibold leading-tight tracking-[-.035em] text-[#fff8e9] sm:text-4xl lg:text-5xl">{domain.title}</h1>
+              <p className="max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">{domain.blurb}</p>
+              <div className="inline-flex items-start gap-2 border-l-2 border-[#bd914d] pl-3 text-sm leading-relaxed text-[#e4c792]">
+                <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <span>{domain.focus}</span>
               </div>
             </div>
-          </div>
-          <div className="mt-6">
-            <div className="mb-2 flex items-center justify-between text-xs font-semibold text-white/65">
-              <span>Hall progress</span><span>{Math.round(progress)}%</span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/15">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#4e9a93] to-[#e1bf7b] transition-[width] duration-500" style={{ width: `${progress}%` }} />
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-xl border border-white/15 bg-white/[.06] p-4">
+                <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-white/50">Completed</p>
+                <p className="mt-2 font-display text-3xl tabular-nums text-[#f2d49f]">{completedCount}<span className="text-lg text-white/40"> / {allQuestions.length}</span></p>
+              </div>
+              <div className="rounded-xl border border-white/15 bg-white/[.06] p-4">
+                <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-white/50">Time invested</p>
+                <p className="mt-2 font-display text-3xl tabular-nums text-[#f2d49f]">{formatElapsed(totalTime)}</p>
+              </div>
+              <div className="col-span-2 rounded-xl border border-white/15 bg-white/[.06] p-4">
+                <div className="mb-2 flex items-center justify-between text-xs font-semibold text-white/60">
+                  <span>Hall mastery</span><span>{Math.round(progress)}%</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full bg-gradient-to-r from-[#438b83] via-[#b88b43] to-[#ead39e] transition-[width] duration-500" style={{ width: `${progress}%` }} />
+                </div>
+              </div>
             </div>
           </div>
         </section>
       </Reveal>
 
       <Reveal delay={60}>
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-sheet/80 p-4 shadow-card">
-          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+        <section className="flex flex-wrap items-center justify-between gap-4 border-b border-[#a88a57]/30 pb-4">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
             <span><strong className="text-ink">{attemptedCount}</strong> attempted</span>
             <span><strong className="text-ink">{completedCount}</strong> completed</span>
-            <span><strong className="text-ink">{set.length}</strong> shown</span>
+            <span><strong className="text-ink">{set.length}</strong> in this view</span>
           </div>
           <button
             type="button"
             onClick={restartHall}
             disabled={!hasProgress}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-white/80 px-4 text-sm font-bold text-ink transition-colors hover:border-danger-border hover:text-danger-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#b98d52]/45 bg-[#fff9ed]/70 px-4 text-sm font-bold text-[#785b2e] transition-colors hover:border-[#a5443b] hover:text-[#9f2525] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RotateCcw className="size-4" aria-hidden="true" /> Restart this hall
           </button>
@@ -104,69 +107,72 @@ function Hall() {
       </Reveal>
 
       <Reveal delay={100}>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter questions by difficulty">
-          {filters.map((item) => {
-            const on = filter === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={on}
-                className={on
-                  ? "inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-bold text-papyrus shadow-sm"
-                  : "inline-flex min-h-11 items-center rounded-full border border-line bg-sheet/80 px-4 text-sm font-semibold text-ink transition-colors hover:border-gold hover:text-lapis"}
-                onClick={() => setFilter(item.id)}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="eyebrow">The question archive</p>
+            <h2 className="mt-1 font-display text-2xl font-semibold text-ink">Choose a challenge</h2>
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter questions by difficulty">
+            {filters.map((item) => {
+              const on = filter === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={on}
+                  className={on
+                    ? "inline-flex min-h-10 items-center rounded-full bg-[#163a4f] px-4 text-xs font-extrabold uppercase tracking-wider text-[#f3d9a9] shadow-sm"
+                    : "inline-flex min-h-10 items-center rounded-full border border-[#a88a57]/30 bg-[#fff9ed]/60 px-4 text-xs font-bold uppercase tracking-wider text-[#52615f] transition-colors hover:border-[#b88b43] hover:text-ink"}
+                  onClick={() => setFilter(item.id)}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </Reveal>
 
-      <Reveal delay={140}>
-        <ol className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-panel">
-          {set.map((question) => {
-            const attempt = attempts[question.id];
-            const completed = completedQuestions.includes(question.id);
-            const elapsed = questionTimes[question.id] ?? 0;
-            const mark = completed ? "Completed" : attempt ? "Retry available" : "Not started";
-            const originalNumber = allQuestions.findIndex((item) => item.id === question.id) + 1;
-            return (
-              <li key={question.id} className="border-b border-line/80 last:border-b-0">
-                <Link
-                  to="/q/$id"
-                  params={{ id: question.id }}
-                  className="group flex min-h-20 items-center gap-3 px-3 py-4 transition-colors hover:bg-papyrus/80 sm:gap-4 sm:px-5"
-                >
-                  <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-gold/25 bg-papyrus font-display text-sm font-semibold text-gold transition-colors group-hover:border-gold/50 group-hover:bg-white">
-                    {String(originalNumber).padStart(2, "0")}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold uppercase tracking-[.14em] text-gold">
-                      <span>{question.skill}</span><span className="text-line">·</span><span>{question.difficulty}</span>
-                    </span>
-                    <span className="mt-1 block text-sm font-semibold leading-snug text-ink sm:text-base">{question.stem}</span>
-                    {elapsed > 0 ? (
-                      <span className="mt-2 inline-flex items-center gap-1 text-xs text-muted">
-                        <Clock3 className="size-3" aria-hidden="true" /> Time spent: {formatElapsed(elapsed)}
-                      </span>
-                    ) : null}
-                  </span>
+      <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {set.map((question, index) => {
+          const attempt = attempts[question.id];
+          const completed = completedQuestions.includes(question.id);
+          const elapsed = questionTimes[question.id] ?? 0;
+          const mark = completed ? "Completed" : attempt ? "Second chance" : "Not started";
+          const originalNumber = allQuestions.findIndex((item) => item.id === question.id) + 1;
+          return (
+            <Reveal key={question.id} delay={(index % 6) * 45} className="h-full">
+              <Link
+                to="/q/$id"
+                params={{ id: question.id }}
+                className="question-row group flex h-full min-h-52 flex-col rounded-2xl border border-[#b89a67]/25 bg-[#fff9ed]/85 p-5 shadow-card transition-all hover:-translate-y-1 hover:border-[#b88b43]/55 hover:shadow-panel"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="font-display text-3xl tabular-nums text-[#b88b43]/75">{String(originalNumber).padStart(2, "0")}</span>
                   <span className={completed
-                    ? "shrink-0 rounded-full bg-success-bg px-3 py-1.5 text-xs font-bold text-success-ink"
+                    ? "rounded-full bg-success-bg px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-success-ink"
                     : attempt
-                      ? "shrink-0 rounded-full bg-danger-bg px-3 py-1.5 text-xs font-bold text-danger-ink"
-                      : "shrink-0 rounded-full bg-papyrus px-3 py-1.5 text-xs font-bold text-muted"}
+                      ? "rounded-full bg-danger-bg px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-danger-ink"
+                      : "rounded-full bg-[#ede3ce] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#70664f]"}
                   >
                     {mark}
                   </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      </Reveal>
+                </div>
+                <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[.18em] text-[#98743e]">{question.skill} · {question.difficulty}</p>
+                <p className="mt-2 flex-1 text-base font-semibold leading-relaxed text-[#172f3d]">{question.stem}</p>
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#d8c8a8]/70 pt-3">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                    {elapsed > 0 ? <><Clock3 className="size-3.5" aria-hidden="true" /> {formatElapsed(elapsed)} spent</> : "Open question"}
+                  </span>
+                  <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#1f526d]">
+                    Study <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+          );
+        })}
+      </section>
       {set.length === 0 ? <p className="rounded-2xl border border-line bg-sheet p-6 text-sm text-muted">No questions match this difficulty.</p> : null}
     </div>
   );
