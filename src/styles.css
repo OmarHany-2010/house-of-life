@@ -442,3 +442,62 @@
 .site-header .site-nav { scrollbar-width: none; }
 .site-header .site-nav::-webkit-scrollbar { display: none; }
 .site-footer { margin-top: 3rem; }
+
+
+.host-login {
+  background: linear-gradient(145deg, #fff9ed, #f0e3c9);
+  border-color: rgb(189 145 77 / 35%);
+}
+.host-login > p:first-of-type { color: #a27738; }
+.host-login input {
+  border-color: rgb(140 112 67 / 35%);
+  background: #fffdf7;
+}
+.host-login button[type="submit"],
+.host-login button:not([type]) {
+  min-height: 46px;
+  border-radius: 999px;
+  padding-inline: 1.3rem;
+  background: #102633;
+  color: #fff7e8;
+}
+.host-login button:hover { background: #1f526d; }
+.host-dashboard > div:first-child > div {
+  padding: 1.5rem;
+  border: 1px solid rgb(189 145 77 / 30%);
+  border-radius: 1.1rem;
+  background: linear-gradient(115deg, #102633, #1a485e);
+  color: #fff9ed;
+}
+.host-dashboard > div:first-child h1 { color: #fff4df; }
+.host-dashboard > div:first-child p { color: rgb(255 249 237 / 67%); }
+.host-dashboard > div:first-child .eyebrow { color: #e2bf80; }
+.host-dashboard > div:first-child button {
+  color: #fff4df;
+  border-color: rgb(255 255 255 / 23%);
+  background: rgb(255 255 255 / 7%);
+}
+.host-dashboard > div:first-child button:hover { background: rgb(255 255 255 / 14%); }
+.host-stat {
+  border-color: rgb(189 145 77 / 30%);
+  background: linear-gradient(145deg, #fff9ed, #f1e5ce);
+  box-shadow: 0 14px 36px -28px rgb(16 38 51 / 50%);
+}
+.host-stat p:first-child {
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.host-stat p:last-child { color: #173f59; }
+.host-table { border-color: rgb(189 145 77 / 30%); }
+.host-table > div:first-child {
+  background: #102633;
+  color: #fff4df;
+  border-color: rgb(189 145 77 / 35%);
+}
+.host-table > div:first-child h2 { color: #fff4df; }
+.host-table > div:first-child svg { color: #d8b574; }
+.host-table thead { background: #e9dcc0; color: #5b594e; }
+.host-table tbody tr { transition: background-color 160ms ease; }
+.host-table tbody tr:hover { background: #f7efdf; }
