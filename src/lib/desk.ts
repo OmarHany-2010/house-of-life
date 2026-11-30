@@ -131,7 +131,9 @@ export const useDesk = create<DeskState>((set, get) => ({
       stamp: expired ? null : timer.running ? Date.now() : null,
       questionTimes: saved.questionTimes ?? {},
       quizTimes: saved.quizTimes ?? {},
-      completedQuestions: saved.completedQuestions ?? [],
+      completedQuestions: saved.completedQuestions ?? Object.entries(saved.attempts ?? {})
+        .filter(([, attempt]) => attempt.correct || (attempt.tries ?? 1) >= 2)
+        .map(([id]) => id),
       activeQuestion: saved.activeQuestion
         ? { id: saved.activeQuestion.id, domain: saved.activeQuestion.domain, startedAt: null }
         : null,
