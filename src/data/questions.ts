@@ -1,4 +1,5 @@
 import { longVideoQuestions } from "./long-video-bank";
+import { desmosTechniqueQuestions } from "./desmos-technique-bank";
 export type DomainId = "algebra" | "advanced" | "problem-solving" | "geometry";
 
 export type Difficulty = "easy" | "medium" | "hard";
