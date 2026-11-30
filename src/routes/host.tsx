@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LockKeyhole, RefreshCw, Users } from "lucide-react";
+import { Reveal } from "@/components/reveal";
 
 async function readApiResponse(response: Response): Promise<any> {
   const raw = await response.text();
@@ -109,7 +110,8 @@ export function HostDashboard() {
 
   if (!token) {
     return (
-      <section className="mx-auto max-w-lg rounded-card border border-line bg-sheet p-6">
+      <Reveal className="mx-auto max-w-lg">
+      <section className="rounded-2xl border border-line bg-sheet p-6 shadow-panel">
         <div className="mb-4 inline-flex size-12 items-center justify-center rounded-md bg-papyrus text-lapis">
           <LockKeyhole aria-hidden="true" />
         </div>
@@ -126,11 +128,13 @@ export function HostDashboard() {
         </form>
         {error ? <p role="alert" className="mt-3 text-sm text-danger-ink">{error}</p> : null}
       </section>
+      </Reveal>
     );
   }
 
   return (
     <div className="space-y-6">
+      <Reveal>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-semibold tracking-widest text-gold uppercase">Private host area</p>
@@ -142,7 +146,9 @@ export function HostDashboard() {
           <button type="button" onClick={signOut} className="inline-flex h-11 items-center rounded-md border border-line bg-sheet px-3 text-sm font-semibold text-ink">Lock</button>
         </div>
       </div>
+      </Reveal>
       {error ? <p role="alert" className="rounded-md border border-danger-border bg-danger-bg p-3 text-sm text-danger-ink">{error}</p> : null}
+      <Reveal delay={70}>
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Learners", stats.total],
@@ -156,7 +162,9 @@ export function HostDashboard() {
           </div>
         ))}
       </section>
-      <section className="overflow-hidden rounded-card border border-line bg-sheet">
+      </Reveal>
+      <Reveal delay={130}>
+      <section className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-card">
         <div className="flex items-center gap-2 border-b border-line p-4">
           <Users className="size-5 text-gold" />
           <h2 className="font-display text-xl text-ink">Learners</h2>
@@ -186,7 +194,9 @@ export function HostDashboard() {
           </div>
         )}
       </section>
-      <section className="overflow-hidden rounded-card border border-line bg-sheet">
+      </Reveal>
+      <Reveal delay={190}>
+      <section className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-card">
         <div className="border-b border-line p-4"><h2 className="font-display text-xl text-ink">Recent answers</h2></div>
         {attempts.length === 0 ? <p className="p-5 text-sm text-muted">Answers will appear here as learners practise.</p> : (
           <div className="overflow-x-auto">
@@ -200,6 +210,7 @@ export function HostDashboard() {
           </div>
         )}
       </section>
+      </Reveal>
       <p className="text-xs text-muted">Learner names are self-entered and are not identity-verified. Activity is associated with this browser session, not a verified account.</p>
     </div>
   );
