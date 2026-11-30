@@ -116,7 +116,7 @@ export function DesmosPane({ questionId, solutionExpressions, solutionSteps }: P
       expressions.push({
         id: "house_of_life_solution_walkthrough",
         type: "text",
-        text: solutionSteps.map((step, index) => (index + 1) + ". " + step).join("\\n"),
+        text: solutionSteps.map((step, index) => (index + 1) + ". " + step).join("\n"),
       });
     }
 
