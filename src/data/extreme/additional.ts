@@ -88,7 +88,7 @@ const data: ExtremeQuestion[] = Array.from({ length: 25 }, (_, i) => {
   return make(
     `ep${String(n + 25).padStart(2, "0")}`, "Problem Solving & Data Analysis", "Weighted mean · combined populations",
     `A group of ${n1} observations has mean ${m1}. A second group of ${n2} observations has mean ${m2}. What is the mean of all ${n1+n2} observations?`,
-    f(answer), [f(answer+2), f(answer-2), f((m1+m2)/2)],
+    f(answer), [f(answer+2), f(answer-2), f(answer+4)],
     [
       `The first group's total is ${n1} × ${m1} = ${n1*m1}.`,
       `The second group's total is ${n2} × ${m2} = ${n2*m2}.`,
