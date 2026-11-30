@@ -247,7 +247,7 @@ const advanced: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
     return make(
       id, "Advanced Math", "Exponential equations · quadratic substitution",
       "The equation 2^(2x) − " + coeff + "·2^x + " + constant + " = 0 has two real solutions. What is the sum of those solutions?",
-      String(answer), [String(answer + 1), String(v1 * v2), String(2 * answer)],
+      String(answer), [String(answer + 2), String(v1 * v2 + 1), String(2 * answer)],
       [
         "The expression 2^(2x) is (2^x)². Set t = 2^x to turn the equation into a quadratic.",
         "The equation becomes t² − " + coeff + "t + " + constant + " = 0.",
@@ -290,25 +290,27 @@ const advanced: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
 
   const h = n + 1;
   const k = n + 5;
-  const p = n + 2;
-  const q = n + 8;
-  const answer = p + q;
+  const answer = h + k + 2;
   return make(
-    id, "Advanced Math", "Rational expressions · intersections and excluded values",
-    "For which value(s) of x does ((x − " + p + ")(x − " + q + "))/((x − " + h + ")(x − " + k + ")) = 0? What is the sum of all solutions?",
-    String(answer), [String(answer + 1), String(answer - 2), String(p * q)],
+    id, "Advanced Math", "Rational equations · denominator restrictions and Vieta's formulas",
+    "The equation 1/(x − " + h + ") + 1/(x − " + k + ") = 1 has two real solutions. What is the sum of the solutions?",
+    String(answer), [String(answer - 2), String(answer + 3), String(2 * (h + k))],
     [
-      "A rational expression equals zero exactly when its numerator is zero and its denominator is nonzero.",
-      "Set the numerator equal to zero: (x − " + p + ")(x − " + q + ") = 0, so the candidates are x = " + p + " and x = " + q + ".",
-      "The denominator is zero only at x = " + h + " and x = " + k + ". Neither candidate equals an excluded value, so both are valid.",
-      "The sum of the solutions is " + p + " + " + q + " = " + answer + ".",
-      "Do not accept a zero of the numerator before checking whether the same value also makes the denominator zero."
+      "First record the restrictions: x cannot equal " + h + " or " + k + ", because either value would make a denominator zero.",
+      "Multiply both sides by (x − " + h + ")(x − " + k + "): (x − " + k + ") + (x − " + h + ") = (x − " + h + ")(x − " + k + ").",
+      "Expand and rearrange: x² − (" + (h + k + 2) + ")x + (" + (h * k + h + k) + ") = 0.",
+      "The discriminant is (" + h + " − " + k + ")² + 4, which is positive, so there are two distinct real roots.",
+      "By Vieta's formulas, the sum of the roots is the opposite of the x-coefficient: " + answer + ".",
+      "Neither excluded value is a root: substituting x = " + h + " or x = " + k + " into the quadratic gives a nonzero result because h and k are different."
     ],
-    ["y=((x-" + p + ")(x-" + q + "))/((x-" + h + ")(x-" + k + "))", "y=0", "x=" + p, "x=" + q],
-    ["Graph the rational expression and y = 0.", "Identify both x-intercepts.", "Check that the intercepts are not the excluded denominator values " + h + " or " + k + "; then add them."]
+    ["1/(x-" + h + ")+1/(x-" + k + ")=1", "x^2-(" + (h + k + 2) + ")x+(" + (h * k + h + k) + ")=0", "x!=" + h, "x!=" + k],
+    [
+      "Graph the left side and y = 1, while keeping the vertical asymptotes x = " + h + " and x = " + k + " in mind.",
+      "Read the two intersection x-coordinates; neither can lie on a vertical asymptote.",
+      "Use the quadratic form to verify their sum without needing their individual radical forms."
+    ]
   );
-});
-
+}
 const data: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
   const family = Math.floor(index / 5);
   const n = index % 5 + 1;
@@ -425,7 +427,7 @@ const data: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
   return make(
     id, "Problem Solving & Data Analysis", "Sampling · margin of error and sample-size scaling",
     "A random sample of " + originalN + " people produces a margin of error of 6 percentage points. Assuming the same confidence level and sampling method, approximately how large must a new sample be for the margin of error to be " + fmt(targetMoE) + " percentage points?",
-    String(requiredN), [String(requiredN / 2), String(originalN * (n + 1)), String(requiredN * 2)],
+    String(requiredN), [String(requiredN / 2), String(originalN * (n + 1) + 100 * n), String(requiredN * 2)],
     [
       "For a fixed confidence level and sampling method, the margin of error is proportional to 1/√n.",
       "The margin must shrink from 6 to " + fmt(targetMoE) + ", a factor of " + fmt(originalMoE / targetMoE) + ".",
@@ -445,71 +447,65 @@ const geometry: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
   const id = "eg" + String(index + 51).padStart(2, "0");
 
   if (family === 0) {
-    const h = 3;
-    const k = 6 + n;
-    const radius = n;
-    const smallRoot = 3;
-    const largeRoot = 2 * (h + k + radius) - smallRoot;
+    const x0 = n + 7;
+    const shorterBase = 3 * x0 + 4;
+    const longerBase = 5 * x0 + 2;
+    const areaRatio = fraction(shorterBase, longerBase);
+    const heightCoefficient = 3;
+    const slantedSide = (x0 - 1) * Math.sqrt(13);
     return make(
-      id, "Geometry & Trigonometry", "Coordinate geometry · circle tangency and a quadratic condition",
-      "Circle C has center (" + h + ", " + k + ") and radius " + radius + ". A second circle has center (ρ, ρ), is tangent to both coordinate axes in the first quadrant, and is externally tangent to circle C. If ρ < " + ((smallRoot + largeRoot) / 2) + ", what is the radius ρ of the second circle?",
-      String(smallRoot), [String(largeRoot), String(h + k), String(radius + h)],
+      id, "Geometry & Trigonometry", "Trapezoids · diagonal area ratios and the Pythagorean theorem",
+      "A right trapezoid has parallel bases 3x + 4 and 5x + 2. A diagonal divides it into two triangles whose areas (shorter-base triangle : longer-base triangle) are " + areaRatio + ". The trapezoid's height is 3(x − 1). What is the exact length of its slanted leg?",
+      "(" + (x0 - 1) + ")√13", [String(x0) + "√13", "(" + (x0 - 1) + ")√12", String(2 * (x0 - 1))],
       [
-        "A circle tangent to both positive coordinate axes has its center at (ρ, ρ) and radius ρ.",
-        "External tangency means the distance between centers equals the sum of radii: √[(ρ − " + h + ")² + (ρ − " + k + ")²] = ρ + " + radius + ".",
-        "Square both sides, keeping in mind that all quantities are nonnegative.",
-        "After expansion and cancellation, ρ² − 2(" + (h + k + radius) + ")ρ + (" + (h * h + k * k - radius * radius) + ") = 0.",
-        "The quadratic factors as (ρ − " + smallRoot + ")(ρ − " + largeRoot + ") = 0.",
-        "The bound ρ < " + ((smallRoot + largeRoot) / 2) + " selects the smaller root, ρ = " + smallRoot + ".",
-        "The final bound is essential: the tangency equation alone permits two positive algebraic candidates."
+        "The two triangles formed by a diagonal have bases equal to the parallel bases of the trapezoid and share the same altitude. Therefore their area ratio equals the ratio of their bases.",
+        "Set (3x + 4)/(5x + 2) = " + areaRatio + ". Cross-multiplication gives a linear equation.",
+        "Solving that equation gives x = " + x0 + ". The shorter base is " + shorterBase + " and the longer base is " + longerBase + ".",
+        "The horizontal difference between the bases is " + longerBase + " − " + shorterBase + " = " + (2 * (x0 - 1)) + ".",
+        "The vertical height is 3(x − 1) = " + (heightCoefficient * (x0 - 1)) + ". These are the perpendicular legs of the right triangle formed by the slanted side.",
+        "By the Pythagorean theorem, the slanted side is √[(2(x − 1))² + (3(x − 1))²] = (x − 1)√13 = (" + (x0 - 1) + ")√13."
       ],
-      ["(x-" + h + ")^2+(y-" + k + ")^2=" + (radius * radius), "y=x", "(x-" + h + ")^2+(x-" + k + ")^2=(x+" + radius + ")^2", "x=" + smallRoot, "x=" + largeRoot],
-      ["Graph circle C and a circle centered at (ρ, ρ) with radius ρ.", "Use the distance equation for external tangency and solve the resulting quadratic.", "Apply the bound to select ρ = " + smallRoot + "."]
+      ["y=(3x+4)/(5x+2)", "y=" + areaRatio, "x=" + x0, "sqrt((2*(x-1))^2+(3*(x-1))^2)"],
+      [
+        "Graph the ratio of the two base expressions and the given area ratio to find x.",
+        "Use the solved x-value to calculate the difference between the bases and the height.",
+        "Enter the two perpendicular lengths in the Pythagorean theorem to obtain the slanted side."
+      ]
     );
   }
 
   if (family === 1) {
-    const triples = [
-      { a: 3, b: 4, r: 5 },
-      { a: 5, b: 12, r: 13 },
-      { a: 8, b: 15, r: 17 },
-      { a: 7, b: 24, r: 25 },
-      { a: 9, b: 40, r: 41 },
-    ];
-    const triple = triples[n - 1];
-    const a = triple.a;
-    const b = triple.b;
-    const r = triple.r;
-    const tangent = r * a / b;
-    const perimeterNumerator = 2 * r * b + 2 * r * a;
-    const answer = fraction(perimeterNumerator, b);
-    const d1 = fraction(2 * r * b + r * a, b);
-    const d2 = fraction(2 * r * b + 4 * r * a, b);
-    const d3 = fraction(4 * r * b + 2 * r * a, b);
+    const external = n + 4;
+    const firstInternal = external + 2;
+    const secondExternal = external + 1;
+    const secondWhole = 2 * external;
+    const secondInternal = secondWhole - secondExternal;
     return make(
-      id, "Geometry & Trigonometry", "Circles · chord geometry, tangent lengths, and perimeter",
-      "A circle has radius " + r + ". A chord AB has length " + (2 * a) + ". Tangents at A and B meet at T. What is the exact perimeter of quadrilateral OATB, where O is the center?",
-      answer, [d1, d2, d3],
+      id, "Geometry & Trigonometry", "Circle theorems · secant-secant power and extraneous roots",
+      "Two secants are drawn from an external point P. On the first secant, PA = x and AB = " + firstInternal + ". On the second secant, PC = " + secondExternal + " and CD = " + secondInternal + ". What is the length of PA?",
+      String(external), [String(external + 1), String(firstInternal), String(secondWhole)],
       [
-        "Let M be the midpoint of chord AB. Then AM = " + a + ", OM is perpendicular to AB, and triangle OMA is right.",
-        "Use the Pythagorean theorem: OM = √(" + r + "² − " + a + "²) = " + b + ".",
-        "O and T both lie on the perpendicular bisector of AB, so O, M, and T are collinear.",
-        "By similarity of right triangles OMA and TMA, TA/AM = OA/OM, so TA = " + r + "·" + a + "/" + b + " = " + fmt(tangent) + ".",
-        "Tangents from the same external point are equal, so TA = TB. The quadrilateral perimeter is OA + AT + TB + BO = 2(" + r + ") + 2(" + fmt(tangent) + ") = " + answer + ".",
-        "The chord AB is not a side of quadrilateral OATB; including it would calculate the perimeter of a different shape."
+        "Use the secant-secant power theorem: (external part) × (whole secant) is equal for both secants.",
+        "For the first secant, PA = x and PB = x + " + firstInternal + ", so its product is x(x + " + firstInternal + ").",
+        "For the second secant, PD = PC + CD = " + secondExternal + " + " + secondInternal + " = " + secondWhole + ". Its product is " + secondExternal + " × " + secondWhole + " = " + (secondExternal * secondWhole) + ".",
+        "Set the products equal: x(x + " + firstInternal + ") = " + (secondExternal * secondWhole) + ".",
+        "Move everything to one side and factor: (x − " + external + ")(x + " + (2 * external + 2) + ") = 0.",
+        "The algebraic roots are " + external + " and −" + (2 * external + 2) + ". A segment length must be positive, so PA = " + external + "."
       ],
-      ["OM=sqrt(" + r + "^2-" + a + "^2)", "TA=" + r + "*" + a + "/" + b, "P=2*" + r + "+2*TA"],
-      ["Draw the perpendicular from O to the chord midpoint M.", "Use the right triangle to find OM, then use the similar triangles to determine the tangent length.", "Add the two radii and the two equal tangent segments."]
+      ["x*(x+" + firstInternal + ")=" + (secondExternal * secondWhole), "(x-" + external + ")*(x+" + (2 * external + 2) + ")=0", "x=" + external],
+      [
+        "Enter the two secant products and set them equal.",
+        "Solve the resulting quadratic and inspect both roots.",
+        "Reject the negative root because it cannot represent a segment length."
+      ]
     );
   }
 
   if (family === 2) {
     const r = n + 3;
     const h = n + 2;
-    const volumeCoefficient = h + 2 / 3;
     const surfaceCoefficient = 2 * h + 3;
     const volumeNumerator = (3 * h + 2) * r ** 3;
-    const volume = volumeNumerator / 3;
     const area = surfaceCoefficient * r ** 2;
     return make(
       id, "Geometry & Trigonometry", "Composite solids · volume to exterior surface area",
@@ -518,7 +514,7 @@ const geometry: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
       [
         "The hemisphere and cylinder share a circular face, so that face is internal and must not be counted in exterior surface area.",
         "The total volume is cylinder plus hemisphere: πr²(" + h + "r) + (2/3)πr³ = πr³(" + h + " + 2/3).",
-        "Using the given volume, πr³(" + h + " + 2/3) = " + fmt(volume) + "π. This gives r = " + r + " cm.",
+        "Using the given volume, πr³(" + h + " + 2/3) = (" + fraction(volumeNumerator, 3) + ")π. Solving gives r = " + r + " cm.",
         "The exterior area consists of the cylinder's curved area 2πrh, its bottom base πr², and the hemisphere's curved area 2πr².",
         "Thus A = πr²(2h + 3) = π(" + r + "²)(" + surfaceCoefficient + ") = " + fmt(area) + "π cm².",
         "Do not include the circular interface between the cylinder and hemisphere; it is not exposed."
