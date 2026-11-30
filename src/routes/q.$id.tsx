@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { getLearnerIdentity } from "@/lib/learner";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Volume2, VolumeX, X } from "lucide-react";
 import { DesmosPane } from "@/components/desmos-pane";
 import { QuestionTiming } from "@/components/question-timing";
 import { Reveal } from "@/components/reveal";
 import { domainById, questionById, questionsIn } from "@/data/questions";
 import { getDesmosSolution } from "@/data/desmos-solutions";
 import { useDesk } from "@/lib/desk";
+import { playAnswerSound } from "@/lib/answer-sounds";
 
 export const Route = createFileRoute("/q/$id")({ component: Problem });
 
@@ -27,6 +28,13 @@ function Problem() {
   const [picked, setPicked] = useState<string | null>(attempt?.choice ?? null);
   const [revealDesmos, setRevealDesmos] = useState(false);
   const [trackingMessage, setTrackingMessage] = useState("");
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      return typeof window === "undefined" || window.localStorage.getItem("sat-answer-sounds") !== "off";
+    } catch {
+      return true;
+    }
+  });
   const tries = attempt ? (attempt.tries ?? 1) : 0;
   const retryAvailable = Boolean(attempt && !attempt.correct && tries < 2);
   const locked = Boolean(attempt) && !retryAvailable;
@@ -70,6 +78,7 @@ function Problem() {
 
     const clockWasRunning = activeQuestion?.id === question.id && activeQuestion.startedAt !== null;
     const isCorrect = picked === question.answer;
+    if (soundEnabled) playAnswerSound(isCorrect);
     const attemptNumber = tries + 1;
     stopQuestion(question.id);
     record(question.id, picked, isCorrect);
@@ -205,6 +214,24 @@ function Problem() {
                   Try again
                 </button>
               )}
+              <button
+                type="button"
+                aria-pressed={soundEnabled}
+                aria-label={soundEnabled ? "Mute answer sounds" : "Turn on answer sounds"}
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white/60 px-4 text-sm font-bold text-ink transition-colors hover:border-lapis hover:text-lapis"
+                onClick={() => setSoundEnabled((current) => {
+                  const next = !current;
+                  try {
+                    window.localStorage.setItem("sat-answer-sounds", next ? "on" : "off");
+                  } catch {
+                    // Sound preference remains available for this page if storage is disabled.
+                  }
+                  return next;
+                })}
+              >
+                {soundEnabled ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+                Sound {soundEnabled ? "on" : "off"}
+              </button>
               <button
                 type="button"
                 aria-expanded={revealDesmos}
