@@ -4,9 +4,10 @@ Mastering SAT with Omar is an Ancient Egypt-inspired SAT Math practice space wit
 
 ## What's inside
 
-- **200 original SAT-style questions** across Algebra, Advanced Math, Problem Solving & Data Analysis, and Geometry & Trigonometry.
+- **300 original SAT-style questions** across Algebra, Advanced Math, Problem Solving & Data Analysis, and Geometry & Trigonometry.
 - 36 core questions, 48 high-difficulty challenge questions (12 per domain), 16 Desmos-technique questions (4 per domain), and 100 additional framework-aligned questions (25 per domain).
-- Easy, medium, and hard practice filters within each topic.
+- A separate **Extreme Challenge** collection with 100 additional original high-difficulty questions (25 per domain), detailed worked solutions, and Desmos walkthroughs.
+- Easy, medium, and hard practice filters within the standard practice halls.
 - Multiple-choice answer checking with step-by-step explanations.
 - Optional, distinct correct/incorrect answer sound cues with a saved sound on/off preference.
 - Public top-five leaderboard based on distinct questions answered correctly; learners explicitly opt in and appear only as first name plus last initial.
@@ -17,9 +18,11 @@ Mastering SAT with Omar is an Ancient Egypt-inspired SAT Math practice space wit
 - Responsive papyrus, lapis, and gold visual theme.
 - Watermark: **made by Omar Mohamed.**
 
+The Extreme Challenge collection is separate from the 200-question main bank: 25 Algebra, 25 Advanced Math, 25 Problem Solving & Data Analysis, and 25 Geometry & Trigonometry questions.
+
 ## Original content and scope
 
-The question bank is independently written SAT-style practice aligned with the published SAT Math domain and skill framework. The Desmos-technique questions cover graphing, sliders, regression, tables, solution counts, circle equations, equivalent expressions, and factoring workflows. The prompts are original and are not transcriptions or one-to-one reproductions of any third-party questions. The site is an independent study project, not an official College Board product.
+The question bank is independently written SAT-style practice aligned with the published SAT Math domain and skill framework. The Desmos-technique questions cover graphing, sliders, regression, tables, solution counts, circle equations, equivalent expressions, and factoring workflows. The prompts and worked solutions are original and are not transcriptions or one-to-one reproductions of the linked Aniko questions. The site is an independent study project, not an official College Board product.
 
 ## Run locally
 
