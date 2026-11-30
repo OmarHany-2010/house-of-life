@@ -17,7 +17,7 @@ An Ancient Egypt-inspired SAT Math practice hall with original questions, a Desm
 
 ## Original content and scope
 
-The 48-question challenge extension is newly written practice aligned with the published SAT Math domain and skill framework. The additional 16 Desmos-technique questions are also original practice items: they cover graphing, sliders, regression, tables, solution counts, circle equations, equivalent expressions, and factoring techniques discussed in James Lu SAT’s “The Last SAT Desmos Guide You’ll Need” (https://www.youtube.com/watch?v=e-O4nwVHQ-Y). The prompts are independently written, not transcriptions or one-to-one reproductions of the video’s questions. The site is an independent study project, not an official College Board product.
+The question bank is independently written SAT-style practice aligned with the published SAT Math domain and skill framework. The Desmos-technique questions cover graphing, sliders, regression, tables, solution counts, circle equations, equivalent expressions, and factoring workflows. The prompts are original and are not transcriptions or one-to-one reproductions of any third-party questions. The site is an independent study project, not an official College Board product.
 
 ## Run locally
 
