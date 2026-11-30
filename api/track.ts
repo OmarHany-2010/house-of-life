@@ -8,13 +8,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     env("HOST_ACCESS_CODE");
     const body = readBody(req);
     const sessionId = typeof body.sessionId === "string" ? body.sessionId : "";
-    const name = typeof body.name === "string" ? body.name.trim().replace(/\\s+/g, " ") : "";
+    const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
     const questionId = typeof body.questionId === "string" ? body.questionId : "";
     const choice = typeof body.choice === "string" ? body.choice : "";
     const correct = body.correct;
     const attemptNumber = Number(body.attemptNumber);
     if (!uuidPattern.test(sessionId) || name.length < 2 || name.length > 60
-      || !/^[\\p{L}\\p{M} .'-]+$/u.test(name)
+      || !/^[\p{L}\p{M} .'-]+$/u.test(name)
       || questionId.length < 1 || questionId.length > 100
       || choice.length < 1 || choice.length > 20
       || typeof correct !== "boolean"
