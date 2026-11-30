@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Landmark, LockKeyhole } from "lucide-react";
+import { BookOpen, Flame, Landmark, LockKeyhole } from "lucide-react";
 import { DeskBridge } from "@/components/desk-bridge";
 import { Stopwatch } from "@/components/stopwatch";
 import { Watermark } from "@/components/watermark";
@@ -39,6 +39,13 @@ export function Shell({ children }: { children: ReactNode }) {
               >
                 <BookOpen className="size-4" aria-hidden="true" />
                 <span>Desmos guide</span>
+              </Link>
+              <Link
+                to="/extreme"
+                className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4"
+              >
+                <Flame className="size-4" aria-hidden="true" />
+                <span>Extreme 100</span>
               </Link>
               <Link
                 to="/host"
