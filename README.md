@@ -1,6 +1,6 @@
-# House of Life — SAT Math Practice
+# Mastering SAT with Omar — SAT Math Practice
 
-An Ancient Egypt-inspired SAT Math practice hall with original questions, a Desmos graphing calculator, explanations, and a stopwatch.
+Mastering SAT with Omar is an Ancient Egypt-inspired SAT Math practice space with original questions, a Desmos graphing calculator, explanations, and a stopwatch.
 
 ## What's inside
 
