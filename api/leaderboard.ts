@@ -12,7 +12,7 @@ const placeholderWords = new Set([
   "teacher", "name", "firstname", "lastname", "first", "last", "nobody",
   "none", "null", "hello", "welcome", "cool", "noob", "banana", "orange",
   "mango", "cat", "dog", "lion", "tiger", "pizza", "foo", "bar", "baz",
-  "lol", "haha", "hehe", "whatever", "john", "jane", "doe",
+  "lol", "haha", "hehe", "whatever", "blue", "sky", "cool", "guy",
 ]);
 
 function publicDisplayName(value: unknown): string | null {
@@ -26,6 +26,8 @@ function publicDisplayName(value: unknown): string | null {
   const normalized = parts.map((part) =>
     part.toLocaleLowerCase().replace(/[’']/g, "").replace(/-/g, ""),
   );
+  const fullName = normalized.join(" ");
+  if (fullName === "john doe" || fullName === "jane doe") return null;
   if (normalized.some((part) => placeholderWords.has(part))) return null;
   if (normalized.some((part) => /(.)\1{3,}/u.test(part))) return null;
 
