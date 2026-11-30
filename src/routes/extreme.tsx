@@ -172,7 +172,7 @@ function ExtremeChallenge() {
             {filters.map((item) => {
               const selected = filter === item;
               const count = item === "All 200"
-                ? 100
+                ? 200
                 : extremeQuestions.filter((question) => question.category === item).length;
               return (
                 <button
