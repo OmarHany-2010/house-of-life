@@ -79,8 +79,11 @@ function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(identity),
       });
+      const result = await response.json() as { leaderboardReady?: boolean };
       if (!response.ok) throw new Error("Check-in failed");
-      setJoinStatus("You are checked in. Your leaderboard preference has been saved.");
+      setJoinStatus(leaderboardOptIn && result.leaderboardReady !== true
+        ? "You are checked in, but the leaderboard database setup is still required before your opt-in can be saved."
+        : "You are checked in. Your leaderboard preference has been saved.");
     } catch {
       setJoinStatus("Your name is saved on this device, but check-in could not reach the host. Try refreshing.");
     }
@@ -96,7 +99,11 @@ function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatedIdentity),
       });
+      const result = await response.json() as { leaderboardReady?: boolean };
       if (!response.ok) throw new Error("Preference update failed.");
+      if (nextValue && result.leaderboardReady !== true) {
+        throw new Error("The leaderboard database setup is not complete yet.");
+      }
       saveLearnerName(learner.name, nextValue);
       setLearner(updatedIdentity);
       setLeaderboardOptIn(nextValue);
