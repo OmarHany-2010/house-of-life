@@ -8,19 +8,20 @@ import { Watermark } from "@/components/watermark";
 export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-dvh">
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <DeskBridge />
       <Watermark />
       <div className="relative z-10 flex min-h-dvh flex-col">
         <div className="site-ornament shrink-0" aria-hidden="true" />
         <header className="site-header sticky top-0 z-40">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-7 lg:px-10">
-            <Link to="/" className="group flex shrink-0 items-center gap-3" aria-label="House of Life home">
+            <Link to="/" className="group flex shrink-0 items-center gap-3" aria-label="Mastering SAT with Omar home">
               <span className="brand-mark transition-transform duration-300 group-hover:rotate-6">
                 <Landmark className="size-5" aria-hidden="true" />
               </span>
-              <span className="min-w-0">
-                <span className="brand-name block text-sm font-bold sm:text-base">House of Life</span>
-                <span className="brand-subtitle block mt-1">Per Ankh · SAT Mathematics</span>
+              <span className="min-w-0 max-w-[245px]">
+                <span className="brand-name block text-sm font-bold sm:text-base">Mastering SAT with Omar</span>
+                <span className="brand-subtitle block mt-1">SAT Math · Practice &amp; Progress</span>
               </span>
             </Link>
 
@@ -30,7 +31,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 activeOptions={{ exact: true }}
                 className="inline-flex min-h-10 shrink-0 items-center rounded-full px-4"
               >
-                The halls
+                Practice halls
               </Link>
               <Link
                 to="/moves"
@@ -54,7 +55,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-7 sm:py-9 lg:px-10 lg:py-11">
+        <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-7 sm:py-9 lg:px-10 lg:py-11">
           {children}
         </main>
 
@@ -66,7 +67,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <span className="h-px w-12 bg-[#bd914d]/60" />
             </div>
             <p className="font-display text-[11px] font-semibold uppercase tracking-[.24em] text-[#e0c18a]">Knowledge is eternal</p>
-            <p className="text-xs tracking-wide text-white/55">House of Life · made by Omar Mohamed.</p>
+            <p className="text-xs tracking-wide text-white/55">Mastering SAT with Omar · made by Omar Mohamed.</p>
           </div>
         </footer>
       </div>
