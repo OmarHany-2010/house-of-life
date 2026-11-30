@@ -1,9 +1,8 @@
 import type { Question } from "./questions";
 
 /**
- * Original practice questions for the major Desmos workflows demonstrated in
- * James Lu SAT's public Desmos guide. These are independently written practice
- * items, not transcriptions of the video's examples or questions.
+ * Original practice questions covering common Desmos workflows for SAT Math.
+ * These items are independently written and are not transcriptions of any video.
  */
 export const desmosTechniqueQuestions: Question[] = [
   // ALGEBRA — sliders, bracket regression, intersections, and inequalities
