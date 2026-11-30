@@ -24,10 +24,10 @@ function Home() {
         <div className="space-y-4 lg:col-span-3">
           <p className="text-sm font-semibold tracking-widest text-lapis uppercase">Per Ankh · practice hall</p>
           <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">
-            Thirty-six problems. Four halls. The calculator stays open.
+            {questions.length} original problems. Four halls. The calculator stays open.
           </h1>
           <p className="max-w-xl text-lg leading-relaxed text-muted">
-            Work original SAT-style questions in algebra, advanced math, problem solving, and geometry.
+            Build confidence with original SAT-style questions in algebra, advanced math, problem solving, and geometry, from warm-up practice to hard challenges.
             After you answer, the page shows the keystrokes to check the result in Desmos.
           </p>
           <div className="flex flex-wrap gap-3">
