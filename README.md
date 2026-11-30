@@ -39,7 +39,7 @@ Run the TypeScript check with `npm run typecheck`.
 
 ## Deploy
 
-Import `OmarHany-2010/house-of-life` into Vercel or another Vite-compatible static host. Use build command `npm run build` and output directory `dist`.
+Import `OmarHany-2010/house-of-life` into Vercel or another Vite-compatible static host. Use build command `npm run build` and output directory `dist`. To enable automatic Desmos entry on Vercel, open Project Settings → Environment Variables, add `VITE_DESMOS_API_KEY` with your free personal-project key, enable it for the deployment environments you use, and redeploy.
 
 ## Services
 
