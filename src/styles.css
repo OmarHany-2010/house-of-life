@@ -410,3 +410,35 @@
   .scroll-reveal { opacity: 1; transform: none; will-change: auto; }
   .hall-card:hover, .card-lift:hover { transform: none; }
 }
+
+
+.desmos-shell {
+  border: 1px solid rgb(23 63 89 / 28%);
+  background: #fff9ed;
+  box-shadow: 0 24px 58px -35px rgb(16 38 51 / 48%);
+}
+.desmos-heading {
+  color: #fff7e8;
+  border-bottom: 1px solid rgb(220 183 120 / 28%);
+  background: linear-gradient(110deg, #102633, #1d4d64);
+}
+.desmos-heading a {
+  color: #f0d19a !important;
+  border-color: rgb(255 255 255 / 20%) !important;
+  background: rgb(255 255 255 / 5%);
+}
+.desmos-heading a:hover { background: rgb(255 255 255 / 12%); }
+.question-row:focus-visible { outline-offset: 5px; }
+.question-card .eyebrow { color: #967039; }
+.question-card input, .question-card button { font-family: var(--font-sans); }
+.question-card [role="radiogroup"] button:focus-visible { outline-color: #438b83; }
+.question-timing .timer-card:first-child { border-left: 0; }
+.question-timing button:focus-visible { outline-color: #e0bc79; }
+.site-header .brand-mark { flex-shrink: 0; }
+.site-header select {
+  color: #173246;
+  border-color: rgb(23 63 89 / 20%);
+}
+.site-header .site-nav { scrollbar-width: none; }
+.site-header .site-nav::-webkit-scrollbar { display: none; }
+.site-footer { margin-top: 3rem; }
