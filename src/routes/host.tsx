@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LockKeyhole, RefreshCw, Users } from "lucide-react";
 
-async function readApiResponse(response: Response): Promise<Record<string, unknown>> {
+async function readApiResponse(response: Response): Promise<any> {
   const raw = await response.text();
   try {
     return JSON.parse(raw) as Record<string, unknown>;
