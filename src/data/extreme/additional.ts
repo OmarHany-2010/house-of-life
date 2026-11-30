@@ -106,7 +106,7 @@ const algebra: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
     const a = n + 2;
     const b = 2 + (n % 3);
     const c = 4 + (n % 2);
-    const d = n + 4;
+    const d = n + 5;
     const r1 = a * x0 + b * y0;
     const r2 = c * x0 + d * y0;
     const answer = 3 * x0 - 2 * y0;
@@ -330,7 +330,7 @@ const data: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
     return make(
       id, "Problem Solving & Data Analysis", "Percent change · linked budget allocations",
       "A company's entire budget is split between marketing and manufacturing. In the first year, " + p + "% is allocated to marketing. In the next year, the total budget increases by " + g + "%, and the marketing allocation increases by " + a + "% relative to its original amount. If manufacturing receives the remainder, by what percent does its allocation decrease?",
-      fmt(decrease) + "%", [fmt(decrease + 4) + "%", fmt(decrease - 4) + "%", fmt(a - g) + "%"],
+      fmt(decrease) + "%", [fmt(decrease + 5) + "%", fmt(decrease - 5) + "%", fmt(a - g) + "%"],
       [
         "Choose a convenient original total of 100 budget units. The initial marketing allocation is then p units and manufacturing receives the remaining 100 − p.",
         "The new total is 100(1 + " + g + "/100) = " + (100 + g) + " units.",
@@ -508,11 +508,12 @@ const geometry: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
     const h = n + 2;
     const volumeCoefficient = h + 2 / 3;
     const surfaceCoefficient = 2 * h + 3;
-    const volume = volumeCoefficient * r ** 3;
+    const volumeNumerator = (3 * h + 2) * r ** 3;
+    const volume = volumeNumerator / 3;
     const area = surfaceCoefficient * r ** 2;
     return make(
       id, "Geometry & Trigonometry", "Composite solids · volume to exterior surface area",
-      "A solid consists of a right cylinder and a hemisphere attached to its top. Both have radius r, and the cylinder's height is " + h + "r. If the total volume is " + fmt(volume) + "π cm³, what is the total exterior surface area, in terms of π?",
+      "A solid consists of a right cylinder and a hemisphere attached to its top. Both have radius r, and the cylinder's height is " + h + "r. If the total volume is (" + fraction(volumeNumerator, 3) + ")π cm³, what is the total exterior surface area, in terms of π?",
       fmt(area) + "π", [fmt(area + r * r) + "π", fmt(area - r * r) + "π", fmt((surfaceCoefficient + 2) * r * r) + "π"],
       [
         "The hemisphere and cylinder share a circular face, so that face is internal and must not be counted in exterior surface area.",
@@ -529,8 +530,9 @@ const geometry: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
 
   if (family === 3) {
     const ratio = n + 2;
-    const smallPerimeter = 18 + 4 * n;
-    const smallArea = 24 + 6 * n;
+    const scale = n + 1;
+    const smallPerimeter = 12 * scale;
+    const smallArea = 6 * scale * scale;
     const largePerimeter = smallPerimeter * ratio;
     const largeArea = smallArea * ratio * ratio;
     const answer = largePerimeter + smallArea;
