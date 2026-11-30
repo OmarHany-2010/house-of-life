@@ -3,6 +3,7 @@ import { create } from "zustand";
 export type Attempt = {
   choice: string;
   correct: boolean;
+  tries?: number;
 };
 
 export type TimerMode = "up" | "down";
@@ -84,7 +85,7 @@ export const useDesk = create<DeskState>((set, get) => ({
   },
   record: (id, choice, correct) =>
     set((state) => ({
-      attempts: { ...state.attempts, [id]: { choice, correct } },
+      attempts: { ...state.attempts, [id]: { choice, correct, tries: (state.attempts[id]?.tries ?? (state.attempts[id] ? 1 : 0)) + 1 } },
     })),
   clearAttempt: (id) =>
     set((state) => {
