@@ -7,7 +7,7 @@ async function readApiResponse(response: Response): Promise<any> {
   try {
     return JSON.parse(raw) as Record<string, unknown>;
   } catch {
-    const detail = raw.trim().replace(/\\s+/g, " ").slice(0, 180);
+    const detail = raw.trim().replace(/\s+/g, " ").slice(0, 180);
     throw new Error(detail || `Server returned an unreadable response (${response.status}).`);
   }
 }
