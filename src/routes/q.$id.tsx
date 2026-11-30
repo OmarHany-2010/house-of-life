@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { DesmosPane } from "@/components/desmos-pane";
 import { domainById, questionById, questionsIn } from "@/data/questions";
+import { getDesmosSolution } from "@/data/desmos-solutions";
 import { useDesk } from "@/lib/desk";
 
 export const Route = createFileRoute("/q/$id")({ component: Problem });
@@ -14,9 +15,11 @@ function Problem() {
   const record = useDesk((state) => state.record);
   const clearAttempt = useDesk((state) => state.clearAttempt);
   const [picked, setPicked] = useState<string | null>(attempt?.choice ?? null);
+  const [revealDesmos, setRevealDesmos] = useState(false);
 
   useEffect(() => {
     setPicked(attempt?.choice ?? null);
+    setRevealDesmos(false);
   }, [id, attempt?.choice]);
 
   if (!question) {
@@ -75,11 +78,11 @@ function Problem() {
                 aria-checked={selected}
                 disabled={locked}
                 onClick={() => setPicked(choice.id)}
-                className={`flex min-h-12 w-full items-center gap-3 rounded-md border px-3 py-2 text-left text-base ${
+                className={`flex min-h-12 w-full items-center gap-3 rounded-md border px-3 py-2 text-left text-base transition-colors ${
                   correctChoice
-                    ? "border-lapis bg-papyrus text-ink"
+                    ? "border-success-border bg-success-bg text-success-ink"
                     : wrongPick
-                      ? "border-ink bg-papyrus text-ink"
+                      ? "border-danger-border bg-danger-bg text-danger-ink"
                       : selected
                         ? "border-gold bg-papyrus text-ink"
                         : "border-line bg-sheet text-ink"
@@ -89,8 +92,8 @@ function Problem() {
                   {choice.id}
                 </span>
                 <span className="flex-1">{choice.text}</span>
-                {show && correctChoice ? <Check className="size-4 text-lapis" aria-hidden="true" /> : null}
-                {wrongPick ? <X className="size-4 text-ink" aria-hidden="true" /> : null}
+                {show && correctChoice ? <><span className="ml-auto text-xs font-semibold">Correct answer</span><Check className="size-4 shrink-0" aria-hidden="true" /></> : null}
+                {wrongPick ? <><span className="ml-auto text-xs font-semibold">Your answer</span><X className="size-4 shrink-0" aria-hidden="true" /></> : null}
               </button>
             );
           })}
@@ -136,24 +139,52 @@ function Problem() {
           ) : null}
         </div>
         {attempt ? (
-          <div className="space-y-3 border-t border-line pt-4">
-            <p className="font-display text-lg text-ink">{attempt.correct ? "Correct." : "Not yet."}</p>
-            <p className="leading-relaxed text-ink">{question.why}</p>
-            <div>
-              <p className="text-sm font-semibold tracking-widest text-lapis uppercase">Type this in Desmos</p>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-ink">
-                {question.desmos.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
+          <div className="space-y-4 border-t border-line pt-4">
+            <div className={attempt.correct ? "rounded-md border border-success-border bg-success-bg px-4 py-3" : "rounded-md border border-danger-border bg-danger-bg px-4 py-3"}>
+              <p className={attempt.correct ? "font-semibold text-success-ink" : "font-semibold text-danger-ink"}>
+                {attempt.correct ? "Correct — well done." : "Not quite. The correct answer is highlighted in green."}
+              </p>
+              <p className={attempt.correct ? "mt-1 text-sm text-success-ink" : "mt-1 text-sm text-danger-ink"}>
+                {question.why}
+              </p>
             </div>
+            {attempt.correct ? (
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  aria-expanded={revealDesmos}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-4 py-2 text-sm font-semibold text-papyrus transition-colors hover:bg-lapis"
+                  onClick={() => setRevealDesmos((current) => !current)}
+                >
+                  {revealDesmos ? "Hide Desmos solution" : "Reveal Desmos solution"}
+                </button>
+                {revealDesmos ? (
+                  <div className="space-y-3 rounded-md border border-line bg-papyrus p-4">
+                    <p className="text-sm font-semibold tracking-widest text-lapis uppercase">Desmos walkthrough</p>
+                    <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed text-ink">
+                      {question.desmos.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                    <div>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted">Expressions for the calculator</p>
+                      <ol className="list-decimal space-y-1 pl-5">
+                        {getDesmosSolution(question.id).map((expression, index) => (
+                          <li key={index}><code className="break-all rounded bg-sheet px-1.5 py-1 text-sm text-ink">{expression}</code></li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : (
-          <p className="text-sm text-muted">Answer first. The keystrokes appear after you check, so the calculator does not give the result away.</p>
+          <p className="text-sm text-muted">Answer first. A correct answer unlocks the optional Desmos walkthrough.</p>
         )}
       </article>
       <div className="lg:sticky lg:top-4">
-        <DesmosPane />
+        <DesmosPane questionId={question.id} solutionExpressions={attempt?.correct && revealDesmos ? getDesmosSolution(question.id) : undefined} />
       </div>
     </div>
   );
