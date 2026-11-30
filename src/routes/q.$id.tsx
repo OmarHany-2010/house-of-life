@@ -22,6 +22,7 @@ function Problem() {
   const pauseQuestion = useDesk((state) => state.pauseQuestion);
   const stopQuestion = useDesk((state) => state.stopQuestion);
   const markQuestionCompleted = useDesk((state) => state.markQuestionCompleted);
+  const questionCompleted = useDesk((state) => state.completedQuestions.includes(id));
   const [picked, setPicked] = useState<string | null>(attempt?.choice ?? null);
   const [revealDesmos, setRevealDesmos] = useState(false);
   const [trackingMessage, setTrackingMessage] = useState("");
@@ -32,9 +33,9 @@ function Problem() {
 
   useEffect(() => {
     if (!question) return;
-    startQuestion(question.id, question.domain);
+    if (!questionCompleted) startQuestion(question.id, question.domain);
     return () => stopQuestion(question.id);
-  }, [id, question?.domain, startQuestion, stopQuestion]);
+  }, [id, question?.domain, questionCompleted, startQuestion, stopQuestion]);
 
   useEffect(() => {
     setPicked(retryAvailable ? null : attempt?.choice ?? null);
