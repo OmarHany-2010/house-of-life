@@ -8,6 +8,7 @@ Mastering SAT with Omar is an Ancient Egypt-inspired SAT Math practice space wit
 - 36 core questions, 48 high-difficulty challenge questions (12 per domain), 16 Desmos-technique questions (4 per domain), and 100 additional framework-aligned questions (25 per domain).
 - Easy, medium, and hard practice filters within each topic.
 - Multiple-choice answer checking with step-by-step explanations.
+- Optional, distinct correct/incorrect answer sound cues with a saved sound on/off preference.
 - Desmos graphing calculator beside each question, plus an optional **Reveal Desmos solution** action that inserts worked expressions and a written walkthrough note directly when the API is configured.
 - Clear green correct-answer and red incorrect-answer feedback.
 - Stopwatch with count-up, 35-minute module, and 70-minute section modes.
