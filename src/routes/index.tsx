@@ -18,7 +18,11 @@ function Home() {
   const [learner, setLearner] = useState<LearnerIdentity | null>(null);
   const [learnerName, setLearnerName] = useState("");
   const [joinStatus, setJoinStatus] = useState("");
-  useEffect(() => setLearner(getLearnerIdentity()), []);
+  const [identityReady, setIdentityReady] = useState(false);
+  useEffect(() => {
+    setLearner(getLearnerIdentity());
+    setIdentityReady(true);
+  }, []);
   async function joinPractice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleaned = learnerName.trim().replace(/\s+/g, " ");
@@ -45,6 +49,22 @@ function Home() {
 
   return (
     <div className="space-y-8">
+      {identityReady && !learner ? (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/70 p-4" role="dialog" aria-modal="true" aria-labelledby="learner-checkin-title">
+          <div className="w-full max-w-md rounded-card border border-line bg-sheet p-6 shadow-2xl">
+            <p className="text-sm font-semibold tracking-widest text-gold uppercase">Welcome to House of Life</p>
+            <h2 id="learner-checkin-title" className="mt-2 font-display text-3xl text-ink">Before you begin…</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">Enter a display name so your practice activity can appear in the host dashboard. Please do not enter your email, phone number, or other private information.</p>
+            <form className="mt-5 space-y-3" onSubmit={joinPractice}>
+              <label className="block text-sm font-medium text-ink">Your display name
+                <input autoFocus required minLength={2} maxLength={60} value={learnerName} onChange={(event) => setLearnerName(event.target.value)} autoComplete="nickname" className="mt-1 h-12 w-full rounded-md border border-line bg-papyrus px-3 text-base text-ink" placeholder="Enter your name" />
+              </label>
+              <button type="submit" className="inline-flex h-11 w-full items-center justify-center rounded-md bg-ink px-4 text-sm font-semibold text-papyrus">Join practice</button>
+            </form>
+            {joinStatus ? <p role="status" className="mt-3 text-sm text-muted">{joinStatus}</p> : null}
+          </div>
+        </div>
+      ) : null}
       <section className="rounded-card border border-line bg-sheet p-5">
         <p className="font-display text-sm tracking-widest text-gold uppercase">Learner check-in</p>
         {learner ? (
@@ -53,14 +73,9 @@ function Home() {
             <button type="button" className="text-sm font-semibold text-lapis underline" onClick={() => { setLearnerName(learner.name); setLearner(null); }}>Change name</button>
           </div>
         ) : (
-          <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={joinPractice}>
-            <label className="min-w-56 flex-1 text-sm font-medium text-ink">Your name (first and last name)
-              <input required minLength={2} maxLength={60} value={learnerName} onChange={(event) => setLearnerName(event.target.value)} autoComplete="name" className="mt-1 h-11 w-full rounded-md border border-line bg-papyrus px-3 text-base text-ink" placeholder="Enter your name" />
-            </label>
-            <button type="submit" className="inline-flex h-11 items-center rounded-md bg-ink px-4 text-sm font-semibold text-papyrus">Join practice</button>
-          </form>
+          <p className="mt-2 text-sm text-muted">A quick check-in is required before you start practising. Enter your display name in the pop-up.</p>
         )}
-        <p className="mt-2 text-xs text-muted">Only the name you enter and your practice answers are recorded. Use a name you are comfortable sharing with the session host.</p>
+        <p className="mt-2 text-xs text-muted">Only the display name you enter and your practice answers are recorded. You do not need to enter an email address.</p>
         {joinStatus ? <p className="mt-2 text-xs text-muted" role="status">{joinStatus}</p> : null}
       </section>
       <section className="grid items-end gap-6 lg:grid-cols-5">
