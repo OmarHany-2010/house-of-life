@@ -530,3 +530,35 @@
   .site-header .brand-name { max-width: 205px; font-size: .72rem; }
   .site-header .brand-subtitle { font-size: 8px; letter-spacing: .17em; }
 }
+
+
+/* Public leaderboard */
+.leaderboard-card {
+  border: 1px solid rgb(189 145 77 / 30%);
+  background:
+    radial-gradient(circle at 100% 0%, rgb(189 145 77 / 9%), transparent 17rem),
+    linear-gradient(145deg, #fffaf0, #f2e6ce);
+}
+.leaderboard-row {
+  border: 1px solid rgb(189 145 77 / 23%);
+  background: rgb(255 255 255 / 62%);
+}
+.leaderboard-rank {
+  display: inline-grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(189 145 77 / 40%);
+  border-radius: .7rem;
+  color: #8d6b35;
+  background: #f1e4ca;
+  font-family: var(--font-display);
+  font-size: .85rem;
+  font-weight: 700;
+}
+.leaderboard-row:first-child .leaderboard-rank {
+  color: #fff7e8;
+  border-color: #8d6b35;
+  background: linear-gradient(145deg, #bd914d, #8d6b35);
+}
