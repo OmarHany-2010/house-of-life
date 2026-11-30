@@ -2,6 +2,16 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LockKeyhole, RefreshCw, Users } from "lucide-react";
 
+async function readApiResponse(response: Response): Promise<Record<string, unknown>> {
+  const raw = await response.text();
+  try {
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    const detail = raw.trim().replace(/\\s+/g, " ").slice(0, 180);
+    throw new Error(detail || `Server returned an unreadable response (${response.status}).`);
+  }
+}
+
 export const Route = createFileRoute("/host")({ component: HostDashboard });
 
 type Learner = {
@@ -33,8 +43,8 @@ export function HostDashboard() {
     const response = await fetch("/api/host-data", {
       headers: { Authorization: "Bearer " + activeToken },
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Could not load dashboard.");
+    const data = await readApiResponse(response);
+    if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Could not load dashboard.");
     setLearners(data.learners ?? []);
     setAttempts(data.attempts ?? []);
     setLastUpdated(new Date().toLocaleTimeString());
@@ -72,7 +82,7 @@ export function HostDashboard() {
         body: JSON.stringify({ code }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Access denied.");
+      if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Access denied.");
       window.sessionStorage.setItem("house-of-life-host-token", data.token);
       setToken(data.token);
       setCode("");
