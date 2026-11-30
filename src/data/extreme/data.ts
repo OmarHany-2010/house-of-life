@@ -115,7 +115,7 @@ export const dataExtreme: ExtremeQuestion[] = [
     "B",
     ["The original sum is 4 + 6 + 8 + 8 + 10 + 12 = 48, so the original mean is 48/6 = 8.","The two middle values in the ordered six-value set are 8 and 8, so the original median is 8.","After adding 100, the mean becomes (48 + 100)/7 = 148/7, which is greater than 8.","The seven-value median is the fourth value, still 8. Thus the mean increases while the median stays the same."],
     ["mean([4,6,8,8,10,12])","median([4,6,8,8,10,12])","mean([4,6,8,8,10,12,100])","median([4,6,8,8,10,12,100])"],
-    ["Enter the original list and evaluate its mean and median; both equal 8.","Append 100 and calculate both statistics again.","The mean rises to 148/7, but the median remains 8."]);
+    ["Enter the original list and evaluate its mean and median; both equal 8.","Append 100 and calculate both statistics again.","The mean rises to 148/7, but the median remains 8."]),
   q("ep22","Two-way table · probability of union","In a group of 100 people, 58 study mathematics, 47 study physics, and 25 study both. What is the probability that a randomly selected person studies at least one of the two subjects?",
     ["0.58","0.70","0.80","0.83"],"C",
     ["Use the inclusion-exclusion rule: n(M ∪ P) = n(M) + n(P) − n(M ∩ P).","Substitute: 58 + 47 − 25 = 80 people.","The group contains 100 people.","The probability is 80/100 = 0.80."],
