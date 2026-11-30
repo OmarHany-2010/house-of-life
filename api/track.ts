@@ -5,17 +5,16 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== "POST") return sendError(res, 405, "Method not allowed.");
   try {
-    // Fail closed if the host secret was not configured. The value is never sent to the browser.
     env("HOST_ACCESS_CODE");
     const body = readBody(req);
     const sessionId = typeof body.sessionId === "string" ? body.sessionId : "";
-    const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
+    const name = typeof body.name === "string" ? body.name.trim().replace(/\\s+/g, " ") : "";
     const questionId = typeof body.questionId === "string" ? body.questionId : "";
     const choice = typeof body.choice === "string" ? body.choice : "";
     const correct = body.correct;
     const attemptNumber = Number(body.attemptNumber);
     if (!uuidPattern.test(sessionId) || name.length < 2 || name.length > 60
-      || !/^[\p{L}\p{M} .'-]+$/u.test(name)
+      || !/^[\\p{L}\\p{M} .'-]+$/u.test(name)
       || questionId.length < 1 || questionId.length > 100
       || choice.length < 1 || choice.length > 20
       || typeof correct !== "boolean"
@@ -23,19 +22,21 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return sendError(res, 400, "Please check the learner name and attempt details.");
     }
 
-    const learner = await supabaseFetch(
-      "learners?on_conflict=session_id",
-      {
-        method: "POST",
-        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({
-          session_id: sessionId,
-          display_name: name,
-          last_seen: new Date().toISOString(),
-        }),
-      },
-    );
-    if (!learner.ok) return sendError(res, 502, "Could not save learner activity.");
+    const learner = await supabaseFetch("learners?on_conflict=session_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({
+        session_id: sessionId,
+        display_name: name,
+        last_seen: new Date().toISOString(),
+      }),
+    });
+    if (!learner.ok) {
+      const detail = await learner.text();
+      console.error("[api/track] Learner upsert failed:", learner.status, detail);
+      return sendError(res, 502, "The server could not register the learner. Check the Vercel function log.");
+    }
+
     const attempt = await supabaseFetch("learner_attempts", {
       method: "POST",
       headers: { Prefer: "return=minimal" },
@@ -47,9 +48,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         attempt_number: attemptNumber,
       }),
     });
-    if (!attempt.ok) return sendError(res, 502, "Could not save this answer.");
+    if (!attempt.ok) {
+      const detail = await attempt.text();
+      console.error("[api/track] Attempt insert failed:", attempt.status, detail);
+      return sendError(res, 502, "The server could not save this answer. Check the Vercel function log.");
+    }
     return res.status(200).json({ ok: true });
-  } catch {
-    return sendError(res, 500, "Activity tracking is not configured correctly yet.");
+  } catch (error) {
+    console.error("[api/track] Unexpected tracking error:", error);
+    return sendError(res, 500, "Activity tracking failed on the server. Check the Vercel function log.");
   }
 }
