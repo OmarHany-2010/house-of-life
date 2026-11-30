@@ -60,7 +60,7 @@ export function QuestionTiming({
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#21485e] bg-[#132f42] text-[#fffaf0] shadow-panel" aria-label="Quiz timing">
+    <section className="question-timing" aria-label="Quiz timing">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2">
           <span className="inline-flex size-9 items-center justify-center rounded-full border border-[#d2ad69]/45 bg-white/5 text-[#e4c17e]">
