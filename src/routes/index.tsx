@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getLearnerIdentity, saveLearnerName, type LearnerIdentity } from "@/lib/learner";
 import { ArrowRight, ChartColumn, Compass, Sigma, Spline } from "lucide-react";
@@ -18,7 +18,7 @@ function Home() {
   const [learner, setLearner] = useState<LearnerIdentity | null>(null);
   const [learnerName, setLearnerName] = useState("");
   useEffect(() => setLearner(getLearnerIdentity()), []);
-  function joinPractice(event: React.FormEvent<HTMLFormElement>) {
+  function joinPractice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleaned = learnerName.trim().replace(/\s+/g, " ");
     if (cleaned.length < 2 || cleaned.length > 60) return;
