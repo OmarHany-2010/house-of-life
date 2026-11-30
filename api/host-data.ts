@@ -1,4 +1,4 @@
-import { isHostRequest, sendError, supabaseFetch, type ApiRequest, type ApiResponse } from "./_shared";
+import { isHostRequest, sendError, supabaseFetch, type ApiRequest, type ApiResponse } from "../server/shared";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== "GET") return sendError(res, 405, "Method not allowed.");
