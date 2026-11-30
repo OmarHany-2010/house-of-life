@@ -95,11 +95,14 @@ export function DesmosPane({ questionId, solutionExpressions }: Props) {
 
   useEffect(() => {
     const calculator = calculatorRef.current;
-    if (!calculator || !solutionExpressions?.length) return;
+    if (!calculator) return;
 
     if (previousSolutionIds.current.length) {
       calculator.removeExpressions(previousSolutionIds.current.map((id) => ({ id })));
+      previousSolutionIds.current = [];
     }
+
+    if (!solutionExpressions?.length) return;
 
     const expressions = solutionExpressions.map((latex, index) => ({
       id: "house_of_life_solution_" + (index + 1),
@@ -108,7 +111,7 @@ export function DesmosPane({ questionId, solutionExpressions }: Props) {
 
     calculator.setExpressions(expressions);
     previousSolutionIds.current = expressions.map((expression) => expression.id);
-  }, [questionId, solutionExpressions]);
+  }, [mode, questionId, solutionExpressions]);
 
   return (
     <section className="flex h-96 flex-col overflow-hidden rounded-card border border-line bg-sheet lg:h-[calc(100dvh-10rem)] lg:min-h-96">
