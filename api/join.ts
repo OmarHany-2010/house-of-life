@@ -13,9 +13,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (!uuidPattern.test(sessionId) || name.length < 2 || name.length > 60 || !/^[\p{L}\p{M} .'-]+$/u.test(name)) {
       return sendError(res, 400, "Please enter a valid display name.");
     }
-    const response = await supabaseFetch("learners?on_conflict=session_id", {
+    const path = "learners?on_conflict=session_id";
+    const headers = { Prefer: "resolution=merge-duplicates,return=minimal" };
+    const response = await supabaseFetch(path, {
       method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      headers,
       body: JSON.stringify({
         session_id: sessionId,
         display_name: name,
@@ -23,8 +25,26 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         last_seen: new Date().toISOString(),
       }),
     });
-    if (!response.ok) return sendError(res, 502, "Could not register this learner. The leaderboard database update may not be installed yet.");
-    return res.status(200).json({ ok: true, leaderboardOptIn });
+
+    if (response.ok) return res.status(200).json({ ok: true, leaderboardReady: true, leaderboardOptIn });
+
+    // Keep normal learner check-in working if the one-time leaderboard migration
+    // has not been run yet. In that case the opt-in cannot be saved until setup.
+    const fallback = await supabaseFetch(path, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        session_id: sessionId,
+        display_name: name,
+        last_seen: new Date().toISOString(),
+      }),
+    });
+    if (!fallback.ok) return sendError(res, 502, "Could not register this learner.");
+    return res.status(200).json({
+      ok: true,
+      leaderboardReady: false,
+      message: "Learner check-in saved. The leaderboard database setup is still required.",
+    });
   } catch {
     return sendError(res, 500, "Learner check-in is not configured correctly yet.");
   }
