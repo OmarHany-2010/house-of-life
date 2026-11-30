@@ -168,11 +168,15 @@ function Problem() {
                     </ol>
                     <div>
                       <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted">Expressions for the calculator</p>
-                      <ol className="list-decimal space-y-1 pl-5">
-                        {getDesmosSolution(question.id).map((expression, index) => (
-                          <li key={index}><code className="break-all rounded bg-sheet px-1.5 py-1 text-sm text-ink">{expression}</code></li>
-                        ))}
-                      </ol>
+                      {getDesmosSolution(question.id).length ? (
+                        <ol className="list-decimal space-y-1 pl-5">
+                          {getDesmosSolution(question.id).map((expression, index) => (
+                            <li key={index}><code className="break-all rounded bg-sheet px-1.5 py-1 text-sm text-ink">{expression}</code></li>
+                          ))}
+                        </ol>
+                      ) : (
+                        <p className="text-sm text-muted">This is a reasoning question; a graphing expression is not needed.</p>
+                      )}
                     </div>
                   </div>
                 ) : null}
