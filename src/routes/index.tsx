@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getLearnerIdentity, saveLearnerName, type LearnerIdentity } from "@/lib/learner";
-import { ArrowRight, ChartColumn, Compass, Landmark, Sigma, Spline } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ChartColumn, Compass, Landmark, LockKeyhole, Sigma, Spline, Sparkles } from "lucide-react";
 import { domains, questions, questionsIn } from "@/data/questions";
 import { Reveal } from "@/components/reveal";
 import { useDesk } from "@/lib/desk";
@@ -14,6 +14,13 @@ const icons = {
   "problem-solving": ChartColumn,
   geometry: Compass,
 } as const;
+
+const hallNumbers: Record<string, string> = {
+  algebra: "01",
+  advanced: "02",
+  "problem-solving": "03",
+  geometry: "04",
+};
 
 function Home() {
   const [learner, setLearner] = useState<LearnerIdentity | null>(null);
@@ -52,16 +59,14 @@ function Home() {
   const tried = questions.filter((question) => attempts[question.id]).length;
 
   return (
-    <div className="space-y-7 sm:space-y-9">
+    <div className="space-y-10 sm:space-y-14">
       {identityReady && !learner ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-[#102636]/80 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="learner-checkin-title">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[#0c202c]/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="learner-checkin-title">
           <div className="egyptian-panel w-full max-w-md p-6 shadow-2xl sm:p-8">
-            <div className="flex size-12 items-center justify-center rounded-xl bg-papyrus text-gold">
-              <Landmark className="size-6" aria-hidden="true" />
-            </div>
-            <p className="mt-5 eyebrow">Welcome to House of Life</p>
-            <h2 id="learner-checkin-title" className="mt-2 font-display text-3xl text-ink">Before you begin…</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted">Enter a display name so your practice activity can appear in the host dashboard. Please do not enter your email, phone number, or other private information.</p>
+            <div className="brand-mark"><Landmark className="size-5" aria-hidden="true" /></div>
+            <p className="mt-5 eyebrow">House of Life · learner entry</p>
+            <h2 id="learner-checkin-title" className="mt-2 font-display text-3xl text-ink">Enter the halls</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted">Choose a display name so your practice activity can appear in the host dashboard. Please do not enter your email, phone number, or other private information.</p>
             <form className="mt-6 space-y-3" onSubmit={joinPractice}>
               <label className="block text-sm font-semibold text-ink">
                 Your display name
@@ -77,104 +82,128 @@ function Home() {
                   placeholder="Enter your name"
                 />
               </label>
-              <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-4 text-sm font-bold text-papyrus shadow-sm transition-colors hover:bg-lapis">
-                Join practice <ArrowRight className="ml-2 size-4" aria-hidden="true" />
+              <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#102633] px-4 text-sm font-bold text-[#fff7e8] transition-colors hover:bg-[#1f526d]">
+                Begin practice <ArrowRight className="size-4" aria-hidden="true" />
               </button>
             </form>
             {joinStatus ? <p role="status" className="mt-3 text-sm text-muted">{joinStatus}</p> : null}
-            <p className="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-muted">Your display name and practice activity are used for this learning session. No email address is needed.</p>
+            <p className="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-muted">A display name is all you need. No email address or phone number is required.</p>
           </div>
         </div>
       ) : null}
 
       <Reveal>
-        <section className="rounded-2xl border border-line bg-sheet/80 p-4 shadow-card sm:rounded-2xl sm:p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-papyrus text-gold">
-                <Landmark className="size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="eyebrow">Learner check-in</p>
-                {learner ? (
-                  <p className="mt-1 text-sm leading-relaxed text-ink">Welcome, <strong>{learner.name}</strong>. Your practice activity will be recorded for the session host.</p>
-                ) : (
-                  <p className="mt-1 text-sm leading-relaxed text-muted">A quick check-in is required before you start practising. Enter your display name in the welcome pop-up.</p>
-                )}
-              </div>
+        <section className="home-hero grid gap-8 rounded-[1.5rem] p-6 sm:p-9 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:gap-10 lg:p-12">
+          <div className="relative z-10 space-y-6">
+            <div className="home-kicker">An ancient school for modern mathematics</div>
+            <div className="space-y-4">
+              <h1 className="max-w-3xl font-display text-[2.65rem] font-semibold leading-[1.13] tracking-[-.045em] text-[#fff8e9] sm:text-5xl lg:text-[4.1rem]">
+                The House<br />
+                <span className="text-[#dfbd82]">of Life.</span>
+              </h1>
+              <div className="gold-rule" />
+              <p className="max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
+                Your place to master SAT Math. Enter four halls of carefully structured practice, sharpen your Desmos instincts, and measure every step of your progress.
+              </p>
             </div>
-            {learner ? (
-              <button type="button" className="min-h-10 rounded-full px-3 text-sm font-semibold text-lapis transition-colors hover:bg-papyrus" onClick={() => { setLearnerName(learner.name); setLearner(null); }}>
-                Change name
-              </button>
-            ) : null}
-          </div>
-          <p className="mt-3 pl-[3.25rem] text-xs leading-relaxed text-muted">Only the display name you enter and your practice answers are recorded. You do not need to enter an email address.</p>
-          {joinStatus ? <p className="mt-2 text-xs text-muted" role="status">{joinStatus}</p> : null}
-        </section>
-      </Reveal>
-
-      <Reveal delay={70}>
-        <section className="hero-surface grid gap-7 rounded-[1.5rem] p-6 shadow-panel sm:p-8 lg:grid-cols-5 lg:items-center lg:gap-8 lg:p-10">
-          <div className="relative z-10 space-y-5 lg:col-span-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#dfc184]/30 bg-white/10 px-3 py-1.5">
-              <span className="size-1.5 rounded-full bg-[#dfc184]" aria-hidden="true" />
-              <p className="text-[11px] font-bold uppercase tracking-[.22em] text-[#e5cf9e]">Per Ankh · The House of Life</p>
-            </div>
-            <h1 className="max-w-3xl font-display text-3xl leading-tight text-white sm:text-4xl lg:text-[2.7rem]">
-              A sharper way to master SAT Math.
-            </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
-              {questions.length} original problems across four focused halls. Build confidence from warm-up practice to hard challenges, with a graphing calculator beside every question.
-            </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 to="/practice/$domain"
                 params={{ domain: "algebra" }}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#e4c17e] px-5 text-sm font-bold text-[#182b38] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#f1d99f]"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#d8b574] px-6 text-sm font-extrabold text-[#152c39] shadow-lg shadow-black/15 transition-all hover:-translate-y-1 hover:bg-[#efd39e]"
               >
-                Enter the algebra hall <ArrowRight className="size-4" aria-hidden="true" />
+                Enter the first hall <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/moves"
-                className="inline-flex min-h-12 items-center rounded-full border border-white/25 bg-white/8 px-5 text-sm font-bold text-white transition-colors hover:bg-white/15"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 px-5 text-sm font-bold text-[#fff8e9] transition-colors hover:bg-white/10"
               >
-                Explore calculator moves
+                Explore Desmos guide <ArrowDownRight className="size-4" aria-hidden="true" />
               </Link>
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-5 text-xs font-semibold uppercase tracking-[.15em] text-white/55">
+              <span className="inline-flex items-center gap-2"><Sparkles className="size-3.5 text-[#d8b574]" /> Original practice</span>
+              <span className="inline-flex items-center gap-2"><LockKeyhole className="size-3.5 text-[#d8b574]" /> Learner progress</span>
             </div>
           </div>
 
-          <aside className="relative z-10 rounded-2xl border border-white/15 bg-[#0d2637]/45 p-5 backdrop-blur-sm lg:col-span-2">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-bold uppercase tracking-[.2em] text-[#dfc184]">Your learning slate</p>
-              <Sigma className="size-5 text-[#dfc184]" aria-hidden="true" />
+          <div className="relative z-10">
+            <div className="hero-architecture">
+              <div className="hero-sun" aria-hidden="true" />
+              <div className="hero-pyramid" aria-hidden="true" />
+              <div className="absolute left-5 top-5 text-[10px] font-bold uppercase tracking-[.22em] text-[#e2c48d]/70">Per Ankh</div>
+              <div className="absolute right-5 top-5 text-[10px] font-bold uppercase tracking-[.22em] text-[#e2c48d]/70">Knowledge · Wisdom</div>
+              <div className="hero-caption">A place to learn · A path to mastery</div>
             </div>
-            <p className="mt-4 font-display text-4xl tabular-nums text-white">
-              {solved}<span className="text-2xl text-white/45"> / {questions.length}</span>
-            </p>
-            <p className="mt-1 text-sm text-white/65">answered correctly · {tried} attempted</p>
-            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/15">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#4e9a93] to-[#e4c17e]" style={{ width: `${questions.length ? (solved / questions.length) * 100 : 0}%` }} />
-            </div>
-            <button
-              type="button"
-              className="mt-4 inline-flex min-h-10 items-center text-sm font-semibold text-[#e5cf9e] underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
-              onClick={clearProgress}
-            >
-              Clear all saved progress
-            </button>
-          </aside>
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal delay={70}>
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="home-stat">
+            <p className="eyebrow">The collection</p>
+            <p className="mt-2 font-display text-3xl tabular-nums text-ink sm:text-4xl">{questions.length}</p>
+            <p className="mt-1 text-sm text-muted">Practice questions</p>
+          </div>
+          <div className="home-stat">
+            <p className="eyebrow">The curriculum</p>
+            <p className="mt-2 font-display text-3xl tabular-nums text-ink sm:text-4xl">04</p>
+            <p className="mt-1 text-sm text-muted">Dedicated halls</p>
+          </div>
+          <div className="home-stat">
+            <p className="eyebrow">Your progress</p>
+            <p className="mt-2 font-display text-3xl tabular-nums text-ink sm:text-4xl">{solved}</p>
+            <p className="mt-1 text-sm text-muted">Correct answers</p>
+          </div>
+          <div className="home-stat">
+            <p className="eyebrow">In motion</p>
+            <p className="mt-2 font-display text-3xl tabular-nums text-ink sm:text-4xl">{tried}</p>
+            <p className="mt-1 text-sm text-muted">Questions attempted</p>
+          </div>
         </section>
       </Reveal>
 
       <Reveal delay={110}>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="eyebrow">Choose your path</p>
-            <h2 className="mt-2 font-display text-2xl text-ink sm:text-3xl">Four halls of practice</h2>
+        <section className="flex flex-col gap-4 rounded-2xl border border-[#173f59]/20 bg-[#fff9ed]/75 p-5 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-start gap-4">
+            <span className="brand-mark shrink-0"><Landmark className="size-5" aria-hidden="true" /></span>
+            <div>
+              <p className="eyebrow">Your learner record</p>
+              {learner ? (
+                <p className="mt-1 text-sm leading-relaxed text-ink">Welcome back, <strong>{learner.name}</strong>. Your saved attempts and practice timings are ready.</p>
+              ) : (
+                <p className="mt-1 text-sm leading-relaxed text-muted">Enter a display name before you start so the host can follow your practice progress.</p>
+              )}
+              <p className="mt-2 text-xs text-muted">No email address or phone number is needed.</p>
+              {joinStatus ? <p className="mt-2 text-xs text-muted" role="status">{joinStatus}</p> : null}
+            </div>
           </div>
-          <p className="max-w-sm text-sm leading-relaxed text-muted">Each hall tracks your completed questions and time spent as you work.</p>
-        </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {learner ? (
+              <button type="button" className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-lapis transition-colors hover:bg-papyrus" onClick={() => { setLearnerName(learner.name); setLearner(null); }}>
+                Change display name
+              </button>
+            ) : (
+              <button type="button" className="inline-flex min-h-10 items-center rounded-full bg-[#102633] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1f526d]" onClick={() => { setLearnerName(""); setLearner(null); }}>
+                Join the session
+              </button>
+            )}
+            <button type="button" className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-muted transition-colors hover:border-[#b88b43] hover:text-ink" onClick={clearProgress}>
+              Clear progress
+            </button>
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal delay={130}>
+        <section className="space-y-3">
+          <p className="eyebrow">Choose your discipline</p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="section-heading text-3xl sm:text-4xl">Four halls. One goal.</h2>
+            <p className="max-w-md text-sm leading-relaxed text-muted">Each hall has its own question sequence, progress record, and practice timer. Start anywhere and return whenever you like.</p>
+          </div>
+        </section>
       </Reveal>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -187,21 +216,28 @@ function Home() {
               <Link
                 to="/practice/$domain"
                 params={{ domain: domain.id }}
-                className="card-lift group flex h-full min-h-64 flex-col rounded-2xl border border-line bg-sheet/90 p-5 shadow-card"
+                className="hall-card group h-full"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className="inline-flex size-12 items-center justify-center rounded-xl border border-gold/20 bg-papyrus text-lapis transition-colors group-hover:bg-lapis group-hover:text-white">
+                  <span className="inline-flex size-12 items-center justify-center rounded-xl border border-[#b88b43]/30 bg-[#efe2c7] text-[#1f526d] transition-colors group-hover:bg-[#173f59] group-hover:text-[#fff9ed]">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
-                  <span className="rounded-full bg-papyrus px-3 py-1.5 font-display text-xs font-semibold tabular-nums text-gold">
-                    {done}/{set.length}
-                  </span>
+                  <span className="hall-index">{hallNumbers[domain.id]}</span>
                 </div>
-                <h3 className="mt-5 font-display text-xl leading-snug text-ink">{domain.title}</h3>
+                <h3 className="mt-6 font-display text-xl font-semibold leading-snug text-[#142633]">{domain.title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{domain.blurb}</p>
-                <div className="mt-5 flex items-center justify-between gap-2 border-t border-line pt-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-lapis">{domain.focus}</span>
-                  <ArrowRight className="size-4 shrink-0 text-gold transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <div className="mt-6 border-t border-[#d8c8a8] pt-4">
+                  <div className="mb-3 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold uppercase tracking-[.15em] text-[#8d6b35]">Your progress</span>
+                    <span className="font-bold tabular-nums text-[#142633]">{done} / {set.length}</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-[#ded2ba]">
+                    <div className="h-full rounded-full bg-gradient-to-r from-[#438b83] to-[#bd914d]" style={{ width: `${set.length ? (done / set.length) * 100 : 0}%` }} />
+                  </div>
+                  <div className="mt-4 flex items-center justify-between text-sm font-bold text-[#1f526d]">
+                    <span>Enter hall</span>
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </div>
                 </div>
               </Link>
             </Reveal>
