@@ -111,11 +111,11 @@ export function HostDashboard() {
   if (!token) {
     return (
       <Reveal className="mx-auto max-w-lg">
-      <section className="rounded-2xl border border-line bg-sheet p-6 shadow-panel">
-        <div className="mb-4 inline-flex size-12 items-center justify-center rounded-md bg-papyrus text-lapis">
+      <section className="host-login rounded-2xl border border-line p-6 shadow-panel sm:p-8">
+        <div className="brand-mark mb-5">
           <LockKeyhole aria-hidden="true" />
         </div>
-        <p className="text-sm font-semibold tracking-widest text-gold uppercase">Private area</p>
+        <p className="eyebrow">Private area</p>
         <h1 className="mt-2 font-display text-3xl text-ink">Host Dashboard</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">Enter your private host access code to view learner names and practice activity.</p>
         <form className="mt-5 space-y-3" onSubmit={signIn}>
@@ -149,14 +149,14 @@ export function HostDashboard() {
       </Reveal>
       {error ? <p role="alert" className="rounded-md border border-danger-border bg-danger-bg p-3 text-sm text-danger-ink">{error}</p> : null}
       <Reveal delay={70}>
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="host-metrics grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Learners", stats.total],
           ["Recent activity", stats.active],
           ["Answer attempts", stats.attempts],
           ["Correct answers", stats.correct],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-card border border-line bg-sheet p-4">
+          <div key={label} className="host-stat rounded-card border border-line bg-sheet p-4">
             <p className="text-sm text-muted">{label}</p>
             <p className="mt-1 font-display text-3xl text-ink">{value}</p>
           </div>
@@ -164,7 +164,7 @@ export function HostDashboard() {
       </section>
       </Reveal>
       <Reveal delay={130}>
-      <section className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-card">
+      <section className="host-table overflow-hidden rounded-2xl border border-line bg-sheet shadow-card">
         <div className="flex items-center gap-2 border-b border-line p-4">
           <Users className="size-5 text-gold" />
           <h2 className="font-display text-xl text-ink">Learners</h2>
