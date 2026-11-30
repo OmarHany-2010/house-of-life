@@ -756,7 +756,7 @@ export const questions: Question[] = [
       "Square it, or type distance((4, −1), (4, 5))². The result is 36.",
     ],
     why: "The points share an x-coordinate, so the distance is |5 − (−1)| = 6. Then r² = 36.",
-  },,
+  },
   ...longVideoQuestions
 ];
 
