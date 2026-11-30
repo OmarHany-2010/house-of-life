@@ -64,8 +64,8 @@ function Home() {
         <div className="fixed inset-0 z-50 grid place-items-center bg-[#0c202c]/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="learner-checkin-title">
           <div className="egyptian-panel w-full max-w-md p-6 shadow-2xl sm:p-8">
             <div className="brand-mark"><Landmark className="size-5" aria-hidden="true" /></div>
-            <p className="mt-5 eyebrow">House of Life · learner entry</p>
-            <h2 id="learner-checkin-title" className="mt-2 font-display text-3xl text-ink">Enter the halls</h2>
+            <p className="mt-5 eyebrow">Mastering SAT with Omar · learner check-in</p>
+            <h2 id="learner-checkin-title" className="mt-2 font-display text-3xl text-ink">Welcome to practice</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">Choose a display name so your practice activity can appear in the host dashboard. Please do not enter your email, phone number, or other private information.</p>
             <form className="mt-6 space-y-3" onSubmit={joinPractice}>
               <label className="block text-sm font-semibold text-ink">
@@ -95,11 +95,11 @@ function Home() {
       <Reveal>
         <section className="home-hero grid gap-8 rounded-[1.5rem] p-6 sm:p-9 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:gap-10 lg:p-12">
           <div className="relative z-10 space-y-6">
-            <div className="home-kicker">An ancient school for modern mathematics</div>
+            <div className="home-kicker">A smarter way to master SAT Math</div>
             <div className="space-y-4">
-              <h1 className="max-w-3xl font-display text-[2.65rem] font-semibold leading-[1.13] tracking-[-.045em] text-[#fff8e9] sm:text-5xl lg:text-[4.1rem]">
-                The House<br />
-                <span className="text-[#dfbd82]">of Life.</span>
+              <h1 className="max-w-3xl font-display text-[2.45rem] font-semibold leading-[1.13] tracking-[-.045em] text-[#fff8e9] sm:text-4xl lg:text-[3.65rem]">
+                Mastering SAT<br />
+                <span className="text-[#dfbd82]">with Omar.</span>
               </h1>
               <div className="gold-rule" />
               <p className="max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
@@ -133,7 +133,7 @@ function Home() {
               <div className="hero-pyramid" aria-hidden="true" />
               <div className="absolute left-5 top-5 text-[10px] font-bold uppercase tracking-[.22em] text-[#e2c48d]/70">Per Ankh</div>
               <div className="absolute right-5 top-5 text-[10px] font-bold uppercase tracking-[.22em] text-[#e2c48d]/70">Knowledge · Wisdom</div>
-              <div className="hero-caption">A place to learn · A path to mastery</div>
+              <div className="hero-caption">Practice with purpose · Progress with confidence</div>
             </div>
           </div>
         </section>
