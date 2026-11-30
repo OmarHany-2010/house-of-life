@@ -60,10 +60,20 @@ function Problem() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: learner.sessionId, name: learner.name, questionId: question.id, choice: picked, correct: isCorrect, attemptNumber }),
       });
-      if (!response.ok) throw new Error("Tracking request failed");
+      const raw = await response.text();
+      let result: { error?: string } = {};
+      try {
+        result = JSON.parse(raw) as { error?: string };
+      } catch {
+        // Keep a useful fallback if the server returned HTML or plain text.
+      }
+      if (!response.ok) {
+        throw new Error(result.error || `Tracking request failed (HTTP ${response.status}).`);
+      }
       setTrackingMessage("Your answer was saved for the host.");
-    } catch {
-      setTrackingMessage("Your answer is saved on this device, but could not be sent to the host. Please check your connection.");
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Unknown server error.";
+      setTrackingMessage(`Your answer is saved on this device, but could not be sent to the host: ${detail}`);
     }
   }
 
