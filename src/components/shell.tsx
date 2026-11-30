@@ -45,7 +45,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4"
               >
                 <Flame className="size-4" aria-hidden="true" />
-                <span>Extreme 100</span>
+                <span>Extreme 200</span>
               </Link>
               <Link
                 to="/host"
