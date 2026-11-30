@@ -758,7 +758,8 @@ export const questions: Question[] = [
     ],
     why: "The points share an x-coordinate, so the distance is |5 − (−1)| = 6. Then r² = 36.",
   },
-  ...longVideoQuestions
+  ...longVideoQuestions,
+  ...desmosTechniqueQuestions,
 ];
 
 export function domainById(id: string): Domain | undefined {
