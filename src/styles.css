@@ -562,3 +562,35 @@
   border-color: #8d6b35;
   background: linear-gradient(145deg, #bd914d, #8d6b35);
 }
+
+
+/* Extreme challenge practice experience */
+.extreme-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgb(203 167 105 / 30%);
+  color: #fff9ed;
+  background:
+    radial-gradient(ellipse at 90% 0%, rgb(189 145 77 / 21%), transparent 19rem),
+    radial-gradient(ellipse at 0% 100%, rgb(67 139 131 / 16%), transparent 17rem),
+    linear-gradient(118deg, #0d2330 0%, #153b51 55%, #1c5268 100%);
+  box-shadow: 0 30px 70px -42px rgb(8 25 35 / 70%);
+}
+.extreme-score-grid { align-self: stretch; }
+.extreme-question-card {
+  border: 1px solid rgb(157 126 77 / 28%);
+  background: linear-gradient(150deg, #fffaf0, #f3e7d0);
+}
+.extreme-guide-panel,
+.extreme-home-card {
+  border: 1px solid rgb(189 145 77 / 32%);
+  background:
+    radial-gradient(circle at 100% 0%, rgb(189 145 77 / 9%), transparent 16rem),
+    linear-gradient(145deg, #fffaf0, #f2e6ce);
+}
+.extreme-question-card button:focus-visible,
+.extreme-hero button:focus-visible { outline-color: #438b83; }
+@media (max-width: 460px) {
+  .extreme-score-grid { width: 100%; }
+}
