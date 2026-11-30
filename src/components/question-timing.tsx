@@ -37,7 +37,7 @@ export function QuestionTiming({
   const [now, setNow] = useState(() => Date.now());
 
   const isActive = activeQuestion?.id === questionId;
-  const isRunning = isActive && activeQuestion.startedAt !== null;
+  const isRunning = activeQuestion?.id === questionId && activeQuestion.startedAt !== null;
   const isComplete = completedQuestions.includes(questionId);
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export function QuestionTiming({
     return () => window.clearInterval(interval);
   }, [isRunning]);
 
-  const liveSegment = isRunning && activeQuestion.startedAt !== null
+  const liveSegment = activeQuestion?.id === questionId && activeQuestion.startedAt !== null
     ? Math.max(0, now - activeQuestion.startedAt)
     : 0;
   const questionElapsed = (questionTimes[questionId] ?? 0) + liveSegment;
