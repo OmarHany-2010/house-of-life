@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getLearnerIdentity, saveLearnerName, type LearnerIdentity } from "@/lib/learner";
-import { ArrowDownRight, ArrowRight, ChartColumn, Compass, Landmark, LockKeyhole, Sigma, Spline, Sparkles, Trophy } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ChartColumn, Compass, Flame, Landmark, LockKeyhole, Sigma, Spline, Sparkles, Trophy } from "lucide-react";
 import { domains, questions, questionsIn } from "@/data/questions";
 import { Reveal } from "@/components/reveal";
 import { useDesk } from "@/lib/desk";
@@ -271,6 +271,24 @@ function Home() {
             </p>
           )}
         </section>
+      </Reveal>
+
+      <Reveal delay={105}>
+        <Link to="/extreme" className="extreme-home-card group flex flex-col gap-5 rounded-2xl p-5 shadow-card transition-all hover:-translate-y-1 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-start gap-4">
+            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-[#bd914d]/40 bg-[#f1e4ca] text-[#8d6b35]">
+              <Flame className="size-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="eyebrow">For your hardest practice</p>
+              <h2 className="mt-1 font-display text-2xl text-ink">Extreme Challenge: 100 questions</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">25 questions per SAT Math domain, detailed solutions, and a dedicated Desmos reveal for every challenge.</p>
+            </div>
+          </div>
+          <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#102633] px-5 text-sm font-bold text-white transition-colors group-hover:bg-[#1f526d]">
+            Enter the challenge <ArrowRight className="size-4" aria-hidden="true" />
+          </span>
+        </Link>
       </Reveal>
 
       <Reveal delay={110}>
