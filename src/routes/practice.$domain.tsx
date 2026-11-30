@@ -28,8 +28,8 @@ function Hall() {
   if (!domain) {
     return (
       <div className="egyptian-panel mx-auto max-w-2xl space-y-3 p-6">
-        <h1 className="font-display text-3xl">This hall is not on the map</h1>
-        <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-lapis">Return to the entrance</Link>
+        <h1 className="font-display text-3xl">This practice hall is not available</h1>
+        <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-lapis">All practice halls</Link>
       </div>
     );
   }
@@ -58,7 +58,7 @@ function Hall() {
           </Link>
           <div className="relative z-10 mt-6 grid gap-7 lg:grid-cols-[1fr_330px] lg:items-end">
             <div className="max-w-3xl space-y-4">
-              <p className="home-kicker">House {String(allQuestions.length).padStart(2, "0")} · the practice collection</p>
+              <p className="home-kicker">Mastering SAT · practice set {String(allQuestions.length).padStart(2, "0")}</p>
               <h1 className="font-display text-3xl font-semibold leading-tight tracking-[-.035em] text-[#fff8e9] sm:text-4xl lg:text-5xl">{domain.title}</h1>
               <p className="max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">{domain.blurb}</p>
               <div className="inline-flex items-start gap-2 border-l-2 border-[#bd914d] pl-3 text-sm leading-relaxed text-[#e4c792]">
