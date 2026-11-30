@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, Flame, RotateCcw, Trophy, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Flame, RotateCcw, X } from "lucide-react";
 import { DesmosPane } from "@/components/desmos-pane";
 import { Reveal } from "@/components/reveal";
 import { extremeQuestions, type ExtremeCategory, type ExtremeQuestion } from "@/data/extreme";
@@ -36,7 +36,6 @@ function ExtremeChallenge() {
   const [answers, setAnswers] = useState<Record<string, AnswerRecord>>(readSavedAnswers);
   const [draftChoice, setDraftChoice] = useState<string | null>(null);
   const [showSolution, setShowSolution] = useState(false);
-  const [showDesmos, setShowDesmos] = useState(false);
 
   const filteredQuestions = useMemo(
     () => filter === "All 200"
@@ -61,7 +60,6 @@ function ExtremeChallenge() {
   useEffect(() => {
     setDraftChoice(record?.choice ?? null);
     setShowSolution(Boolean(record));
-    setShowDesmos(false);
   }, [active?.id, record?.choice, record?.correct]);
 
   function changeFilter(next: FilterCategory) {
@@ -85,7 +83,6 @@ function ExtremeChallenge() {
     });
     setDraftChoice(null);
     setShowSolution(false);
-    setShowDesmos(false);
   }
 
   function resetAllProgress() {
@@ -269,14 +266,7 @@ function ExtremeChallenge() {
                     >
                       {showSolution ? "Hide worked solution" : "Reveal step-by-step"}
                     </button>
-                    <button
-                      type="button"
-                      aria-expanded={showDesmos}
-                      onClick={() => setShowDesmos((value) => !value)}
-                      className="inline-flex min-h-12 items-center rounded-full border border-[#bd914d]/45 bg-[#f1e4ca] px-4 text-sm font-bold text-[#785b2e] hover:border-[#967039]"
-                    >
-                      {showDesmos ? "Hide Desmos solution" : "Reveal Desmos solution"}
-                    </button>
+          </button>
                   </>
                 ) : null}
               </div>
@@ -312,7 +302,7 @@ function ExtremeChallenge() {
                 </section>
               ) : null}
 
-              {record && showDesmos ? (
+              {record ? (
                 <section className="mt-5 space-y-4 rounded-xl border border-[#173f59]/25 bg-[#eaf0ec] p-4 sm:p-5">
                   <div>
                     <p className="eyebrow">Desmos reveal</p>
@@ -372,35 +362,23 @@ function ExtremeChallenge() {
         </div>
 
         <Reveal delay={120} className="min-w-0 xl:sticky xl:top-28">
-          {record && showDesmos ? (
+          <div className="space-y-3">
+            {!record ? (
+              <p className="rounded-xl border border-[#bd914d]/30 bg-[#fff9ed]/80 px-4 py-3 text-sm leading-relaxed text-muted">
+                Desmos stays open while you work. Try the question independently first; after you check your answer, the question's Desmos walkthrough will load here automatically.
+              </p>
+            ) : (
+              <p className="rounded-xl border border-[#173f59]/20 bg-[#eaf0ec] px-4 py-3 text-sm leading-relaxed text-ink">
+                The Desmos walkthrough is loaded below. You can explore the expressions, change values, and verify the exact reasoning.
+              </p>
+            )}
             <DesmosPane
               questionId={active.id}
-              solutionExpressions={active.desmosExpressions}
-              solutionSteps={active.desmosSteps}
+              solutionExpressions={record ? active.desmosExpressions : undefined}
+              solutionSteps={record ? active.desmosSteps : undefined}
             />
-          ) : (
-            <section className="extreme-guide-panel rounded-2xl p-5 shadow-card">
-              <span className="inline-flex size-11 items-center justify-center rounded-xl border border-[#bd914d]/35 bg-[#f1e4ca] text-[#8d6b35]">
-                <Trophy className="size-5" aria-hidden="true" />
-              </span>
-              <p className="eyebrow mt-4">A tougher standard</p>
-              <h2 className="mt-2 font-display text-xl text-ink">Think first. Graph second.</h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted">
-                Try the question without help. After you submit, reveal the full reasoning and then open the Desmos walkthrough. Use the calculator to verify the structure, not just to guess an answer.
-              </p>
-              <div className="mt-5 grid grid-cols-2 gap-2">
-                <div className="rounded-xl border border-line bg-white/65 p-3">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-muted">Current set</p>
-                  <p className="mt-1 font-display text-2xl text-ink">{filteredQuestions.length}</p>
-                </div>
-                <div className="rounded-xl border border-line bg-white/65 p-3">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-muted">Correct so far</p>
-                  <p className="mt-1 font-display text-2xl text-ink">{correctCount}</p>
-                </div>
-              </div>
-            </section>
-          )}
-        </Reveal>
+          </div>
+        </Reveal>/Reveal>
       </div>
 
     </div>
