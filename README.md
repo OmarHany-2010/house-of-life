@@ -9,6 +9,7 @@ Mastering SAT with Omar is an Ancient Egypt-inspired SAT Math practice space wit
 - Easy, medium, and hard practice filters within each topic.
 - Multiple-choice answer checking with step-by-step explanations.
 - Optional, distinct correct/incorrect answer sound cues with a saved sound on/off preference.
+- Public top-five leaderboard based on distinct questions answered correctly; learners explicitly opt in and appear only as first name plus last initial.
 - Desmos graphing calculator beside each question, plus an optional **Reveal Desmos solution** action that inserts worked expressions and a written walkthrough note directly when the API is configured.
 - Clear green correct-answer and red incorrect-answer feedback.
 - Stopwatch with count-up, 35-minute module, and 70-minute section modes.
@@ -41,6 +42,12 @@ Run the TypeScript check with `npm run typecheck`.
 ## Deploy
 
 Import `OmarHany-2010/house-of-life` into Vercel or another Vite-compatible static host. Use build command `npm run build` and output directory `dist`. To enable automatic Desmos entry on Vercel, open Project Settings → Environment Variables, add `VITE_DESMOS_API_KEY` with your free personal-project key, enable it for the deployment environments you use, and redeploy.
+
+## Public leaderboard setup
+
+For an existing Supabase project, run `supabase/leaderboard.sql` once in Supabase Dashboard → SQL Editor. This adds an opt-in field and a server-only aggregate function. The public endpoint returns only masked names and correct-question totals; raw names and session IDs stay server-side. Learners must explicitly opt in from the home page. Names that do not look like a first-and-last name, or match common placeholder terms, are excluded. This is a format filter, not identity verification.
+
+New database installations can use the complete `supabase/host-dashboard.sql` script, which includes the leaderboard objects.
 
 ## Host dashboard setup
 
