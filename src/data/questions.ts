@@ -1,5 +1,6 @@
 import { longVideoQuestions } from "./long-video-bank";
 import { desmosTechniqueQuestions } from "./desmos-technique-bank";
+import { frameworkPracticeQuestions } from "./framework-practice-bank";
 export type DomainId = "algebra" | "advanced" | "problem-solving" | "geometry";
 
 export type Difficulty = "easy" | "medium" | "hard";
@@ -760,6 +761,7 @@ export const questions: Question[] = [
   },
   ...longVideoQuestions,
   ...desmosTechniqueQuestions,
+  ...frameworkPracticeQuestions,
 ];
 
 export function domainById(id: string): Domain | undefined {
