@@ -16,13 +16,28 @@ type TimerSlice = {
   stamp: number | null;
 };
 
+export type ActiveQuestion = {
+  id: string;
+  domain: string;
+  startedAt: number | null;
+};
+
 type DeskState = TimerSlice & {
   attempts: Record<string, Attempt>;
   hydrated: boolean;
+  questionTimes: Record<string, number>;
+  quizTimes: Record<string, number>;
+  completedQuestions: string[];
+  activeQuestion: ActiveQuestion | null;
   hydrate: (saved: Partial<SavedDesk> | null) => void;
   record: (id: string, choice: string, correct: boolean) => void;
   clearAttempt: (id: string) => void;
   clearProgress: () => void;
+  resetQuiz: (domain: string, questionIds: string[]) => void;
+  markQuestionCompleted: (id: string) => void;
+  startQuestion: (id: string, domain: string) => void;
+  pauseQuestion: (id: string) => void;
+  stopQuestion: (id?: string) => void;
   setPreset: (mode: TimerMode, baseMs: number) => void;
   toggleTimer: () => void;
   resetTimer: () => void;
@@ -36,6 +51,10 @@ export type SavedDesk = {
   baseMs: number;
   presetMs: number;
   stamp: number | null;
+  questionTimes?: Record<string, number>;
+  quizTimes?: Record<string, number>;
+  completedQuestions?: string[];
+  activeQuestion?: ActiveQuestion | null;
 };
 
 export const STORAGE_KEY = "house-of-life-v1";
@@ -48,6 +67,31 @@ const idleTimer: TimerSlice = {
   stamp: null,
 };
 
+function flushQuestionSegment(
+  state: Pick<DeskState, "activeQuestion" | "questionTimes" | "quizTimes">,
+  now: number,
+  keepPaused: boolean,
+) {
+  const active = state.activeQuestion;
+  if (!active) return { activeQuestion: null };
+  if (active.startedAt === null) {
+    return { activeQuestion: keepPaused ? active : null };
+  }
+
+  const elapsed = Math.max(0, now - active.startedAt);
+  return {
+    questionTimes: {
+      ...state.questionTimes,
+      [active.id]: (state.questionTimes[active.id] ?? 0) + elapsed,
+    },
+    quizTimes: {
+      ...state.quizTimes,
+      [active.domain]: (state.quizTimes[active.domain] ?? 0) + elapsed,
+    },
+    activeQuestion: keepPaused ? { ...active, startedAt: null } : null,
+  };
+}
+
 export function readTimerMs(timer: TimerSlice, now = Date.now()): number {
   if (!timer.running || timer.stamp == null) return timer.baseMs;
   const delta = now - timer.stamp;
@@ -58,6 +102,10 @@ export function readTimerMs(timer: TimerSlice, now = Date.now()): number {
 export const useDesk = create<DeskState>((set, get) => ({
   attempts: {},
   hydrated: false,
+  questionTimes: {},
+  quizTimes: {},
+  completedQuestions: [],
+  activeQuestion: null,
   ...idleTimer,
   hydrate: (saved) => {
     if (!saved) {
@@ -81,19 +129,87 @@ export const useDesk = create<DeskState>((set, get) => ({
       baseMs: expired ? 0 : timer.running ? shown : timer.baseMs,
       presetMs: timer.presetMs,
       stamp: expired ? null : timer.running ? Date.now() : null,
+      questionTimes: saved.questionTimes ?? {},
+      quizTimes: saved.quizTimes ?? {},
+      completedQuestions: saved.completedQuestions ?? [],
+      activeQuestion: saved.activeQuestion
+        ? { id: saved.activeQuestion.id, domain: saved.activeQuestion.domain, startedAt: null }
+        : null,
     });
   },
   record: (id, choice, correct) =>
     set((state) => ({
-      attempts: { ...state.attempts, [id]: { choice, correct, tries: (state.attempts[id]?.tries ?? (state.attempts[id] ? 1 : 0)) + 1 } },
+      attempts: {
+        ...state.attempts,
+        [id]: {
+          choice,
+          correct,
+          tries: (state.attempts[id]?.tries ?? (state.attempts[id] ? 1 : 0)) + 1,
+        },
+      },
     })),
   clearAttempt: (id) =>
     set((state) => {
       const attempts = { ...state.attempts };
       delete attempts[id];
-      return { attempts };
+      return {
+        attempts,
+        completedQuestions: state.completedQuestions.filter((questionId) => questionId !== id),
+      };
     }),
-  clearProgress: () => set({ attempts: {} }),
+  clearProgress: () => set({
+    attempts: {},
+    questionTimes: {},
+    quizTimes: {},
+    completedQuestions: [],
+    activeQuestion: null,
+  }),
+  resetQuiz: (domain, questionIds) =>
+    set((state) => {
+      const ids = new Set(questionIds);
+      const attempts = { ...state.attempts };
+      const questionTimes = { ...state.questionTimes };
+      for (const id of ids) {
+        delete attempts[id];
+        delete questionTimes[id];
+      }
+      return {
+        attempts,
+        questionTimes,
+        quizTimes: { ...state.quizTimes, [domain]: 0 },
+        completedQuestions: state.completedQuestions.filter((id) => !ids.has(id)),
+        activeQuestion: state.activeQuestion?.domain === domain ? null : state.activeQuestion,
+      };
+    }),
+  markQuestionCompleted: (id) =>
+    set((state) => ({
+      completedQuestions: state.completedQuestions.includes(id)
+        ? state.completedQuestions
+        : [...state.completedQuestions, id],
+    })),
+  startQuestion: (id, domain) => {
+    const now = Date.now();
+    const current = get().activeQuestion;
+    if (current?.id === id && current.startedAt !== null) return;
+    if (current?.id === id && current.startedAt === null) {
+      set({ activeQuestion: { ...current, startedAt: now } });
+      return;
+    }
+    set((state) => ({
+      ...flushQuestionSegment(state, now, false),
+      activeQuestion: { id, domain, startedAt: now },
+    }));
+  },
+  pauseQuestion: (id) =>
+    set((state) => {
+      if (state.activeQuestion?.id !== id) return {};
+      return flushQuestionSegment(state, Date.now(), true);
+    }),
+  stopQuestion: (id) =>
+    set((state) => {
+      if (!state.activeQuestion || (id && state.activeQuestion.id !== id)) return {};
+      return flushQuestionSegment(state, Date.now(), false);
+    }),
   setPreset: (mode, baseMs) =>
     set({ mode, presetMs: baseMs, baseMs, running: false, stamp: null }),
   toggleTimer: () => {
@@ -125,6 +241,17 @@ export const useDesk = create<DeskState>((set, get) => ({
 export function snapshotDesk(state: DeskState): SavedDesk {
   const now = Date.now();
   const running = state.running && !(state.mode === "down" && readTimerMs(state, now) <= 0);
+  const active = state.activeQuestion;
+  const segment = active?.startedAt !== null && active?.startedAt !== undefined
+    ? Math.max(0, now - active.startedAt)
+    : 0;
+  const questionTimes = segment && active
+    ? { ...state.questionTimes, [active.id]: (state.questionTimes[active.id] ?? 0) + segment }
+    : state.questionTimes;
+  const quizTimes = segment && active
+    ? { ...state.quizTimes, [active.domain]: (state.quizTimes[active.domain] ?? 0) + segment }
+    : state.quizTimes;
+
   return {
     attempts: state.attempts,
     mode: state.mode,
@@ -132,5 +259,9 @@ export function snapshotDesk(state: DeskState): SavedDesk {
     baseMs: running ? readTimerMs(state, now) : state.baseMs,
     presetMs: state.presetMs,
     stamp: running ? now : null,
+    questionTimes,
+    quizTimes,
+    completedQuestions: state.completedQuestions,
+    activeQuestion: active ? { ...active, startedAt: null } : null,
   };
 }
