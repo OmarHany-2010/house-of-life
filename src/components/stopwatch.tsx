@@ -44,38 +44,38 @@ export function Stopwatch() {
     mode === "up" ? "up" : presetMs === PRESETS[2].ms ? "70" : presetMs === PRESETS[1].ms ? "35" : "35";
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-card border border-line bg-sheet px-2 py-1.5">
-      <Timer className="size-4 text-lapis" aria-hidden="true" />
+    <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line/90 bg-papyrus/75 p-1.5 shadow-sm sm:gap-2">
+      <span className="inline-flex size-8 items-center justify-center rounded-full bg-lapis/10 text-lapis">
+        <Timer className="size-4" aria-hidden="true" />
+      </span>
       <span
-        className={`min-w-14 font-display text-lg tabular-nums tracking-wide ${expired ? "text-lapis" : "text-ink"}`}
+        className={`min-w-14 px-1 font-display text-lg tabular-nums tracking-wide ${expired ? "text-turquoise" : "text-ink"}`}
         role="timer"
-        aria-live="polite"
+        aria-live="off"
         aria-label={expired ? "Time is up" : `Stopwatch ${formatMs(shown, mode)}`}
       >
         {formatMs(shown, mode)}
       </span>
       <button
         type="button"
-        className="inline-flex h-11 items-center gap-1 rounded-md bg-ink px-3 text-sm font-semibold text-papyrus"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-ink px-3 text-xs font-semibold text-papyrus transition-colors hover:bg-lapis"
         onClick={toggleTimer}
       >
-        {running ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
+        {running ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}
         {running ? "Pause" : "Start"}
       </button>
       <button
         type="button"
-        className="inline-flex h-11 items-center gap-1 rounded-md border border-line bg-papyrus px-3 text-sm font-semibold text-ink"
+        aria-label="Reset stopwatch"
+        className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-sheet text-ink transition-colors hover:border-gold hover:text-lapis"
         onClick={resetTimer}
       >
         <RotateCcw className="size-4" aria-hidden="true" />
-        Reset
       </button>
-      <label className="sr-only" htmlFor="timer-preset">
-        Timer length
-      </label>
+      <label className="sr-only" htmlFor="timer-preset">Timer length</label>
       <select
         id="timer-preset"
-        className="h-11 rounded-md border border-line bg-papyrus px-2 text-sm text-ink"
+        className="min-h-10 min-w-0 max-w-32 rounded-full border border-line bg-sheet px-2 text-xs font-semibold text-ink"
         value={presetId}
         onChange={(event) => {
           const next = PRESETS.find((preset) => preset.id === event.target.value) ?? PRESETS[0];
@@ -83,12 +83,10 @@ export function Stopwatch() {
         }}
       >
         {PRESETS.map((preset) => (
-          <option key={preset.id} value={preset.id}>
-            {preset.label}
-          </option>
+          <option key={preset.id} value={preset.id}>{preset.label}</option>
         ))}
       </select>
-      {expired ? <span className="text-sm font-semibold text-lapis">Time is up</span> : null}
+      {expired ? <span className="pr-2 text-xs font-semibold text-turquoise">Time is up</span> : null}
     </div>
   );
 }
