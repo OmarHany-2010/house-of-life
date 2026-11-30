@@ -5,7 +5,7 @@ const q = (
   solution: string[], expressions: string[], desmosSteps: string[],
 ): ExtremeQuestion => ({
   id, category: "Geometry & Trigonometry", skill, stem,
-  choices: options.map((text, index) => ({ id: ["A", "B", "C", "D"][index], text })),
+  choices: options.map((text, index) => ({ id: ["A", "B", "C", "D"][index] as ExtremeQuestion["answer"], text })),
   answer, solution, desmosExpressions: expressions, desmosSteps,
 });
 
