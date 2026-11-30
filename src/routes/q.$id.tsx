@@ -130,8 +130,8 @@ function Problem() {
         </Reveal>
 
         <Reveal delay={70}>
-          <article className="egyptian-panel space-y-5 p-5 sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/80 pb-4">
+          <article className="question-card space-y-5 p-5 sm:p-7 lg:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#c8b58f] pb-5">
               <div>
                 <Link to="/practice/$domain" params={{ domain: question.domain }} className="text-sm font-semibold text-lapis transition-colors hover:text-turquoise">
                   {domain?.title} · Back to hall
@@ -152,7 +152,7 @@ function Problem() {
               ) : null}
             </div>
 
-            <div className="space-y-2.5" role="radiogroup" aria-label="Answer choices">
+            <div className="space-y-3" role="radiogroup" aria-label="Answer choices">
               {question.choices.map((choice) => {
                 const selected = picked === choice.id;
                 const correctChoice = showFinalAnswer && choice.id === question.answer;
@@ -165,7 +165,7 @@ function Problem() {
                     aria-checked={selected}
                     disabled={locked}
                     onClick={() => setPicked(choice.id)}
-                    className={`group flex min-h-14 w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-base transition-all duration-200 disabled:cursor-default ${
+                    className={`group flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-4 text-left text-base transition-all duration-200 disabled:cursor-default ${
                       correctChoice
                         ? "border-success-border bg-success-bg text-success-ink shadow-sm"
                         : wrongPick
@@ -186,7 +186,7 @@ function Problem() {
               })}
             </div>
 
-            <div className="flex flex-wrap gap-2 border-t border-line/80 pt-4">
+            <div className="flex flex-wrap gap-2 border-t border-[#c8b58f] pt-5">
               {!locked ? (
                 <button
                   type="button"
