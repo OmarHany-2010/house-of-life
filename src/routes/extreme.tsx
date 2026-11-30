@@ -402,21 +402,6 @@ function ExtremeChallenge() {
         </Reveal>
       </div>
 
-      <Reveal delay={150}>
-        <section className="rounded-2xl border border-[#bd914d]/30 bg-[#fff9ed]/75 p-5 sm:p-7">
-          <p className="eyebrow">More practice from the source</p>
-          <h2 className="mt-2 font-display text-2xl text-ink">Explore Aniko’s original challenge sets</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-            These links open Aniko’s own materials. The questions on this page are original practice inspired by the same SAT Math domains, not copied from those sets.
-          </p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            <li><a className="font-semibold text-lapis underline underline-offset-4" href="https://www.aniko.ai/free-resources/sat/math/challenges/200-super-hard-sat-math-questions" target="_blank" rel="noreferrer">200 Super-Hard SAT Math Questions</a></li>
-            <li><a className="font-semibold text-lapis underline underline-offset-4" href="https://www.aniko.ai/free-resources/sat/math/challenges/50-super-hard-sat-problem-solving-data-analysis-questions" target="_blank" rel="noreferrer">50 Problem Solving & Data Analysis Questions</a></li>
-            <li><a className="font-semibold text-lapis underline underline-offset-4" href="https://www.aniko.ai/free-resources/sat/math/challenges/25-super-hard-sat-advanced-math-questions" target="_blank" rel="noreferrer">25 Advanced Math Questions</a></li>
-            <li><a className="font-semibold text-lapis underline underline-offset-4" href="https://www.aniko.ai/free-resources/sat/math/challenges/25-super-hard-sat-geometry-trigonometry-questions" target="_blank" rel="noreferrer">25 Geometry & Trigonometry Questions</a></li>
-          </ul>
-        </section>
-      </Reveal>
     </div>
   );
 }
