@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Landmark } from "lucide-react";
+import { BookOpen, Landmark, LockKeyhole } from "lucide-react";
 import { DeskBridge } from "@/components/desk-bridge";
 import { Stopwatch } from "@/components/stopwatch";
 import { Watermark } from "@/components/watermark";
@@ -39,6 +39,14 @@ export function Shell({ children }: { children: ReactNode }) {
                 >
                   <BookOpen className="size-4" aria-hidden="true" />
                   Calculator moves
+                </Link>
+                <Link
+                  to="/host"
+                  className="inline-flex h-11 items-center gap-1 rounded-md px-3 text-ink"
+                  activeProps={{ className: "inline-flex h-11 items-center gap-1 rounded-md bg-papyrus px-3 text-lapis" }}
+                >
+                  <LockKeyhole className="size-4" aria-hidden="true" />
+                  Host
                 </Link>
               </nav>
             </div>
