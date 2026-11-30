@@ -8,6 +8,12 @@
   --color-gold: #8a6420;
   --color-lapis: #1e4d6b;
   --color-line: #ddcfb0;
+  --color-success-bg: #e8f4eb;
+  --color-success-border: #8cbd98;
+  --color-success-ink: #17633a;
+  --color-danger-bg: #fbeaea;
+  --color-danger-border: #d99a9a;
+  --color-danger-ink: #9f2525;
   --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
   --font-display: "Cinzel", "Palatino Linotype", serif;
   --radius-card: 0.75rem;
