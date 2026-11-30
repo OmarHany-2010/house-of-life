@@ -166,6 +166,41 @@ function Home() {
         </div>
       ) : null}
 
+      <Reveal delay={20}>
+        <section className="leaderboard-card rounded-2xl p-5 shadow-card sm:p-6" aria-labelledby="leaderboard-title">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow">Community honours</p>
+              <h2 id="leaderboard-title" className="mt-1 section-heading text-2xl sm:text-3xl">Top five learners</h2>
+              <p className="mt-2 text-sm text-muted">Ranked by the number of different questions answered correctly.</p>
+            </div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#bd914d]/35 bg-[#f1e4ca] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#785b2e]">
+              <Trophy className="size-4" aria-hidden="true" /> Leaderboard
+            </span>
+          </div>
+
+          {leaderboardEntries.length > 0 ? (
+            <ol className="mt-5 grid gap-2">
+              {leaderboardEntries.map((entry, index) => (
+                <li key={`${entry.name}-${index}`} className="leaderboard-row flex items-center gap-3 rounded-xl px-3 py-3 sm:px-4">
+                  <span className="leaderboard-rank" aria-label={`Rank ${index + 1}`}>{String(index + 1).padStart(2, "0")}</span>
+                  <span className="min-w-0 flex-1 truncate font-semibold text-ink">{entry.name}</span>
+                  <span className="shrink-0 text-sm font-bold tabular-nums text-[#1f526d]">{entry.correctAnswers} correct</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-5 rounded-xl border border-line bg-white/55 px-4 py-4 text-sm text-muted" role="status">
+              {leaderboardState === "loading"
+                ? "Loading the leaderboard…"
+                : leaderboardState === "unavailable"
+                  ? "The leaderboard is being set up. Please check back soon."
+                  : "No eligible learners yet. The top five will appear as learners opt in and answer questions correctly."}
+            </p>
+          )}
+        </section>
+      </Reveal>
+
       <Reveal>
         <section className="home-hero grid gap-8 rounded-[1.5rem] p-6 sm:p-9 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:gap-10 lg:p-12">
           <div className="relative z-10 space-y-6">
@@ -238,41 +273,6 @@ function Home() {
         </section>
       </Reveal>
 
-      <Reveal delay={95}>
-        <section className="leaderboard-card rounded-2xl p-5 shadow-card sm:p-6" aria-labelledby="leaderboard-title">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">Community honours</p>
-              <h2 id="leaderboard-title" className="mt-1 section-heading text-2xl sm:text-3xl">Top five learners</h2>
-              <p className="mt-2 text-sm text-muted">Ranked by the number of different questions answered correctly.</p>
-            </div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#bd914d]/35 bg-[#f1e4ca] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#785b2e]">
-              <Trophy className="size-4" aria-hidden="true" /> Leaderboard
-            </span>
-          </div>
-
-          {leaderboardEntries.length > 0 ? (
-            <ol className="mt-5 grid gap-2">
-              {leaderboardEntries.map((entry, index) => (
-                <li key={`${entry.name}-${index}`} className="leaderboard-row flex items-center gap-3 rounded-xl px-3 py-3 sm:px-4">
-                  <span className="leaderboard-rank" aria-label={`Rank ${index + 1}`}>{String(index + 1).padStart(2, "0")}</span>
-                  <span className="min-w-0 flex-1 truncate font-semibold text-ink">{entry.name}</span>
-                  <span className="shrink-0 text-sm font-bold tabular-nums text-[#1f526d]">{entry.correctAnswers} correct</span>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="mt-5 rounded-xl border border-line bg-white/55 px-4 py-4 text-sm text-muted" role="status">
-              {leaderboardState === "loading"
-                ? "Loading the leaderboard…"
-                : leaderboardState === "unavailable"
-                  ? "The leaderboard is being set up. Please check back soon."
-                  : "No eligible learners yet. The top five will appear as learners opt in and answer questions correctly."}
-            </p>
-          )}
-        </section>
-      </Reveal>
-
       <Reveal delay={105}>
         <Link to="/extreme" className="extreme-home-card group flex flex-col gap-5 rounded-2xl p-5 shadow-card transition-all hover:-translate-y-1 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex items-start gap-4">
@@ -281,8 +281,8 @@ function Home() {
             </span>
             <div>
               <p className="eyebrow">For your hardest practice</p>
-              <h2 className="mt-1 font-display text-2xl text-ink">Extreme Challenge: 100 questions</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">25 questions per SAT Math domain, detailed solutions, and a dedicated Desmos reveal for every challenge.</p>
+              <h2 className="mt-1 font-display text-2xl text-ink">Extreme Challenge: 200 questions</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">50 questions per SAT Math domain, detailed worked solutions, and a dedicated Desmos walkthrough for every challenge.</p>
             </div>
           </div>
           <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#102633] px-5 text-sm font-bold text-white transition-colors group-hover:bg-[#1f526d]">
@@ -344,7 +344,7 @@ function Home() {
         </section>
       </Reveal>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {domains.map((domain, index) => {
           const Icon = icons[domain.id];
           const set = questionsIn(domain.id);
@@ -381,6 +381,31 @@ function Home() {
             </Reveal>
           );
         })}
+        <Reveal delay={260} className="h-full">
+          <Link to="/extreme" className="hall-card group h-full">
+            <div className="flex items-start justify-between gap-3">
+              <span className="inline-flex size-12 items-center justify-center rounded-xl border border-[#b88b43]/30 bg-[#efe2c7] text-[#8d6b35] transition-colors group-hover:bg-[#173f59] group-hover:text-[#fff9ed]">
+                <Flame className="size-5" aria-hidden="true" />
+              </span>
+              <span className="hall-index">200</span>
+            </div>
+            <h3 className="mt-6 font-display text-xl font-semibold leading-snug text-[#142633]">Extreme 200</h3>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">The complete extra-challenging collection: 50 questions in each of the four SAT Math domains, with detailed solutions and Desmos walkthroughs.</p>
+            <div className="mt-6 border-t border-[#d8c8a8] pt-4">
+              <div className="mb-3 flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold uppercase tracking-[.15em] text-[#8d6b35]">Challenge collection</span>
+                <span className="font-bold tabular-nums text-[#142633]">200 questions</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-[#ded2ba]">
+                <div className="h-full w-full rounded-full bg-gradient-to-r from-[#438b83] to-[#bd914d]" />
+              </div>
+              <div className="mt-4 flex items-center justify-between text-sm font-bold text-[#1f526d]">
+                <span>Enter challenge</span>
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </div>
+            </div>
+          </Link>
+        </Reveal>
       </section>
     </div>
   );
