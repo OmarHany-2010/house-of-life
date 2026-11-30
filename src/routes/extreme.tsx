@@ -90,7 +90,6 @@ function ExtremeChallenge() {
     setAnswers({});
     setDraftChoice(null);
     setShowSolution(false);
-    setShowDesmos(false);
   }
 
   function goToQuestion(nextIndex: number) {
