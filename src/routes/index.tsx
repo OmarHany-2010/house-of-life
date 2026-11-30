@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { getLearnerIdentity, saveLearnerName, type LearnerIdentity } from "@/lib/learner";
 import { ArrowRight, ChartColumn, Compass, Sigma, Spline } from "lucide-react";
 import { domains, questions, questionsIn } from "@/data/questions";
 import { useDesk } from "@/lib/desk";
@@ -13,6 +15,15 @@ const icons = {
 } as const;
 
 function Home() {
+  const [learner, setLearner] = useState<LearnerIdentity | null>(null);
+  const [learnerName, setLearnerName] = useState("");
+  useEffect(() => setLearner(getLearnerIdentity()), []);
+  function joinPractice(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const cleaned = learnerName.trim().replace(/\s+/g, " ");
+    if (cleaned.length < 2 || cleaned.length > 60) return;
+    setLearner(saveLearnerName(cleaned));
+  }
   const attempts = useDesk((state) => state.attempts);
   const clearProgress = useDesk((state) => state.clearProgress);
   const solved = questions.filter((question) => attempts[question.id]?.correct).length;
@@ -20,6 +31,23 @@ function Home() {
 
   return (
     <div className="space-y-8">
+      <section className="rounded-card border border-line bg-sheet p-5">
+        <p className="font-display text-sm tracking-widest text-gold uppercase">Learner check-in</p>
+        {learner ? (
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-base text-ink">Welcome, <strong>{learner.name}</strong>. Your practice activity will be recorded for the host dashboard.</p>
+            <button type="button" className="text-sm font-semibold text-lapis underline" onClick={() => { setLearnerName(learner.name); setLearner(null); }}>Change name</button>
+          </div>
+        ) : (
+          <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={joinPractice}>
+            <label className="min-w-56 flex-1 text-sm font-medium text-ink">Your name (first and last name)
+              <input required minLength={2} maxLength={60} value={learnerName} onChange={(event) => setLearnerName(event.target.value)} autoComplete="name" className="mt-1 h-11 w-full rounded-md border border-line bg-papyrus px-3 text-base text-ink" placeholder="Enter your name" />
+            </label>
+            <button type="submit" className="inline-flex h-11 items-center rounded-md bg-ink px-4 text-sm font-semibold text-papyrus">Join practice</button>
+          </form>
+        )}
+        <p className="mt-2 text-xs text-muted">Only the name you enter and your practice answers are recorded. Use a name you are comfortable sharing with the session host.</p>
+      </section>
       <section className="grid items-end gap-6 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
           <p className="text-sm font-semibold tracking-widest text-lapis uppercase">Per Ankh · practice hall</p>
