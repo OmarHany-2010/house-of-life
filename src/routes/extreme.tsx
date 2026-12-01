@@ -130,7 +130,7 @@ function ExtremeChallenge() {
             <div className="extreme-score-grid grid min-w-[220px] grid-cols-2 gap-2">
               <div className="rounded-xl border border-white/15 bg-white/[.06] p-4">
                 <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-white/50">Answered</p>
-                <p className="mt-2 font-display text-3xl tabular-nums text-[#f2d49f]">{answeredCount}<span className="text-lg text-white/40"> / 200</span></p>
+                <p className="mt-2 font-display text-3xl tabular-nums text-[#f2d49f]">{answeredCount}<span className="text-lg text-white/40"> / {extremeQuestions.length}</span></p>
               </div>
               <div className="rounded-xl border border-white/15 bg-white/[.06] p-4">
                 <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-white/50">Correct</p>
@@ -139,10 +139,10 @@ function ExtremeChallenge() {
             </div>
           </div>
           <div className="mt-7 h-2 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#438b83] via-[#bd914d] to-[#ead39e] transition-[width] duration-500" style={{ width: `${answeredCount}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-[#438b83] via-[#bd914d] to-[#ead39e] transition-[width] duration-500" style={{ width: `${extremeQuestions.length ? (answeredCount / extremeQuestions.length) * 100 : 0}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-white/50">
-            <span>{answeredCount} of 200 completed</span>
+            <span>{answeredCount} of {extremeQuestions.length} completed</span>
             <span>{correctCount} correct · {answeredCount - correctCount} incorrect</span>
           </div>
         </section>
