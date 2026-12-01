@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { getLearnerIdentity, saveLearnerName, type LearnerIdentity } from "@/lib/learner";
 import { ArrowDownRight, ArrowRight, ChartColumn, Compass, Flame, Landmark, LockKeyhole, Sigma, Spline, Sparkles, Trophy } from "lucide-react";
 import { domains, questions, questionsIn } from "@/data/questions";
+import { extremeQuestions } from "@/data/extreme";
 import { Reveal } from "@/components/reveal";
 import { useDesk } from "@/lib/desk";
 
@@ -281,8 +282,8 @@ function Home() {
             </span>
             <div>
               <p className="eyebrow">For your hardest practice</p>
-              <h2 className="mt-1 font-display text-2xl text-ink">Extreme Challenge: 200 questions</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">50 questions per SAT Math domain, detailed worked solutions, and a dedicated Desmos walkthrough for every challenge.</p>
+              <h2 className="mt-1 font-display text-2xl text-ink">Extreme Challenge: {extremeQuestions.length} questions</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">25 questions per SAT Math domain, detailed worked solutions, and a dedicated Desmos walkthrough for every challenge.</p>
             </div>
           </div>
           <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#102633] px-5 text-sm font-bold text-white transition-colors group-hover:bg-[#1f526d]">
@@ -387,14 +388,14 @@ function Home() {
               <span className="inline-flex size-12 items-center justify-center rounded-xl border border-[#b88b43]/30 bg-[#efe2c7] text-[#8d6b35] transition-colors group-hover:bg-[#173f59] group-hover:text-[#fff9ed]">
                 <Flame className="size-5" aria-hidden="true" />
               </span>
-              <span className="hall-index">200</span>
+              <span className="hall-index">{extremeQuestions.length}</span>
             </div>
-            <h3 className="mt-6 font-display text-xl font-semibold leading-snug text-[#142633]">Extreme 200</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">The complete extra-challenging collection: 50 questions in each of the four SAT Math domains, with detailed solutions and Desmos walkthroughs.</p>
+            <h3 className="mt-6 font-display text-xl font-semibold leading-snug text-[#142633]">Extreme {extremeQuestions.length}</h3>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">Your original question set: 25 questions in each of the four SAT Math domains, with detailed solutions and Desmos walkthroughs.</p>
             <div className="mt-6 border-t border-[#d8c8a8] pt-4">
               <div className="mb-3 flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold uppercase tracking-[.15em] text-[#8d6b35]">Challenge collection</span>
-                <span className="font-bold tabular-nums text-[#142633]">200 questions</span>
+                <span className="font-bold tabular-nums text-[#142633]">{extremeQuestions.length} questions</span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-[#ded2ba]">
                 <div className="h-full w-full rounded-full bg-gradient-to-r from-[#438b83] to-[#bd914d]" />
