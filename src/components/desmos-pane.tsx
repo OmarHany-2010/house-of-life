@@ -12,6 +12,63 @@ type DesmosCalculator = {
   destroy?: () => void;
 };
 
+function isGraphableExpression(source: string): boolean {
+  const expression = source.trim();
+  if (!expression || /\b(?:solve|expand|minimum|maximum)\s*\(/i.test(expression)) return false;
+  if (/\.\.\./.test(expression)) return false;
+
+  const point = /^\s*[A-Za-z]?\s*=\s*\(?\s*-?\d+(?:\/\d+|(?:\.\d+)?)\s*,\s*-?\d+(?:\/\d+|(?:\.\d+)?)\s*\)?\s*$/.test(expression)
+    || /^\s*\(?\s*-?\d+(?:\/\d+|(?:\.\d+)?)\s*,\s*-?\d+(?:\/\d+|(?:\.\d+)?)\s*\)?\s*$/.test(expression);
+  const hasCoordinateVariable = /[xy]/i.test(expression);
+  const hasGraphRelation = /(?:=|<=|>=|<|>)/.test(expression);
+  return point || (hasCoordinateVariable && hasGraphRelation);
+}
+
+function replaceSqrtCalls(source: string): string {
+  const call = /sqrt\(/gi;
+  let result = "";
+  let copiedThrough = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = call.exec(source))) {
+    let depth = 1;
+    let end = call.lastIndex;
+    for (; end < source.length && depth > 0; end += 1) {
+      if (source[end] === "(") depth += 1;
+      if (source[end] === ")") depth -= 1;
+    }
+    if (depth !== 0) return source;
+
+    const inner = source.slice(call.lastIndex, end - 1);
+    result += source.slice(copiedThrough, match.index) + `\\sqrt{${replaceSqrtCalls(inner)}}`;
+    copiedThrough = end;
+    call.lastIndex = end;
+  }
+
+  return result + source.slice(copiedThrough);
+}
+
+function toDesmosLatex(source: string, graphableOnly: boolean): string | null {
+  let expression = source.trim().replace(/\\\{/g, "{").replace(/\\\}/g, "}");
+  if ((graphableOnly && !isGraphableExpression(expression))
+    || /\b(?:solve|expand|minimum|maximum)\s*\(/i.test(expression)) return null;
+
+  const restriction = /^(.*?)(?:\{)([^{}]*)\}$/.exec(expression);
+  if (restriction) {
+    const base = restriction[1].trim();
+    const condition = restriction[2].trim();
+    if (condition.includes("...") || !condition) return null;
+    expression = base
+      ? `${base}\\left\\{${condition}\\right\\}`
+      : `\\left[${condition}\\right]`;
+  }
+
+  return replaceSqrtCalls(expression)
+    .replace(/>=/g, "\\geq ")
+    .replace(/<=/g, "\\leq ")
+    .replace(/!=/g, "\\ne ");
+}
+
 declare global {
   interface Window {
     Desmos?: {
@@ -54,9 +111,10 @@ type Props = {
   questionId: string;
   solutionExpressions?: string[];
   solutionSteps?: string[];
+  solutionAnswer?: string;
 };
 
-export function DesmosPane({ questionId, solutionExpressions, solutionSteps }: Props) {
+export function DesmosPane({ questionId, solutionExpressions, solutionSteps, solutionAnswer }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const calculatorRef = useRef<DesmosCalculator | null>(null);
   const previousSolutionIds = useRef<string[]>([]);
@@ -108,22 +166,26 @@ export function DesmosPane({ questionId, solutionExpressions, solutionSteps }: P
 
     if (!solutionExpressions?.length && !solutionSteps?.length) return;
 
-    const expressions: ExpressionState[] = (solutionExpressions ?? []).map((latex, index) => ({
-      id: "house_of_life_solution_" + (index + 1),
-      latex,
-    }));
+    const graphableOnly = questionId.startsWith("extreme-");
+    const expressions: ExpressionState[] = (solutionExpressions ?? []).flatMap((source, index) => {
+      const latex = toDesmosLatex(source, graphableOnly);
+      return latex ? [{ id: "house_of_life_solution_" + (index + 1), latex }] : [];
+    });
 
     if (solutionSteps?.length) {
       expressions.push({
         id: "house_of_life_solution_walkthrough",
         type: "text",
-        text: solutionSteps.map((step, index) => (index + 1) + ". " + step).join("\n"),
+        text: [
+          solutionSteps.map((step, index) => (index + 1) + ". " + step).join("\n"),
+          solutionAnswer ? `Correct answer: ${solutionAnswer}` : "",
+        ].filter(Boolean).join("\n\n"),
       });
     }
 
     calculator.setExpressions(expressions);
     previousSolutionIds.current = expressions.map((expression) => expression.id);
-  }, [mode, questionId, solutionExpressions, solutionSteps]);
+  }, [mode, questionId, solutionExpressions, solutionSteps, solutionAnswer]);
 
   return (
     <section className="desmos-shell flex h-96 flex-col overflow-hidden rounded-2xl lg:h-[calc(100dvh-10rem)] lg:min-h-96">
@@ -132,7 +194,9 @@ export function DesmosPane({ questionId, solutionExpressions, solutionSteps }: P
           <h2 className="font-display text-base tracking-wide">Graphing calculator</h2>
           <p className="text-sm opacity-70">
             {mode === "api"
-              ? "Desmos is connected. Revealed solution expressions appear automatically."
+              ? solutionExpressions?.length || solutionSteps?.length
+                ? "Your revealed equations and walkthrough are shown here."
+                : "Choose an answer, then reveal the walkthrough to load its graph setup."
               : mode === "loading"
                 ? "Connecting to Desmos…"
                 : "Exam-style Desmos calculator."}
