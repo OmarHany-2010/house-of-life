@@ -63,7 +63,7 @@ const algebra: ExtremeQuestion[] = [
     ["Factor the quadratic before using the root condition.","Use an absolute-value equation because either root may be larger.","Add both valid parameter values."]),
   make("ea04","Algebra","Function composition · inverse reasoning",
     "A function f is defined by f(x)=3x²−12x+8. If f(a)=f(6−a), what is the sum of all possible real values of a?",
-    "6",["3","12","0"],
+    "3",["6","12","0"],
     ["Set 3a²−12a+8=3(6−a)²−12(6−a)+8.","Expand the right side: 3a²−24a+44.","Cancel 3a² and solve −12a+8=−24a+44.","This gives 12a=36, so a=3. The equation is linear after cancellation, so the only value is 3."],
     ["f(x)=3*x^2-12*x+8","f(a)=f(6-a)"],
     ["Substitute both inputs into the function.","Expand carefully; the quadratic terms cancel.","Solve the remaining linear equation."]),
