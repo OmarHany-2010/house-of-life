@@ -564,8 +564,7 @@ const geometry: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
   const leg1 = Math.sqrt(p * hypotenuse);
   const leg2 = Math.sqrt(q * hypotenuse);
   const inradius = (leg1 + leg2 - hypotenuse) / 2;
-  const circumference = 2 * Math.PI * inradius;
-  const answer = 10 * n;
+  const answer = 2 * inradius;
   return make(
     id, "Geometry & Trigonometry", "Right triangles · altitude theorem and incircle radius",
     "In a right triangle, the altitude to the hypotenuse divides it into segments of " + p + " and " + q + " units. A circle is inscribed in the triangle. What is the circumference of the circle, in terms of π?",
