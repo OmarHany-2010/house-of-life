@@ -4,6 +4,7 @@ import { BookOpen, Flame, Landmark, LockKeyhole } from "lucide-react";
 import { DeskBridge } from "@/components/desk-bridge";
 import { Stopwatch } from "@/components/stopwatch";
 import { Watermark } from "@/components/watermark";
+import { extremeQuestions } from "@/data/extreme";
 
 export function Shell({ children }: { children: ReactNode }) {
   return (
@@ -45,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4"
               >
                 <Flame className="size-4" aria-hidden="true" />
-                <span>Extreme 200</span>
+                <span>Extreme {extremeQuestions.length}</span>
               </Link>
               <Link
                 to="/host"
