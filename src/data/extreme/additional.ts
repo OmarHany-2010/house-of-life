@@ -48,27 +48,50 @@ const algebra: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
   const id = "ea" + String(index + 51).padStart(2, "0");
 
   if (family === 0) {
-    const k0 = n + 4;
-    const t = n + 2;
-    const A = (2 * k0 + 5) * t;
-    const B = (k0 + 3) * t;
+    const nScale = n;
+    const centerX = 1;
+    const centerY = -2 * nScale;
+    const radiusA = 13 * nScale;
+    const lineConstant = 5 + 41 * nScale;
+    const distanceA = 5 * nScale;
+    const halfChord = 12 * nScale;
+    const distanceB = 9 * nScale;
+    const centerBX = fraction(146 * nScale + 5, 29);
+    const radiusB = 15 * nScale;
+    const answerNumerator = 581 * nScale + 5;
+    const answer = fraction(answerNumerator, 29);
+    const wrongs = [
+      fraction(347 * nScale + 5, 29),
+      fraction(523 * nScale + 5, 29),
+      fraction(348 * nScale + 5, 29)
+    ];
     return make(
-      id, "Algebra", "Parameterized systems · proportional solution constraint",
-      "The system (k + 4)x − 3y = " + A + " and 2x + (k − 1)y = " + B + " has a solution satisfying x = 2y. What is the value of k?",
-      String(k0), [String(k0 - 1), String(k0 + 1), String(k0 + 2)],
+      id, "Geometry & Trigonometry", "Coordinate geometry · common chords and point-to-line distance",
+      "Circle A has center (" + centerX + ", " + centerY + ") and radius " + radiusA + ". A common chord of circles A and B lies on the line 5x + 12y = " + lineConstant + ". The center of circle B lies on y = 2x + " + nScale + ", has a positive x-coordinate, and is " + distanceB + " units from the chord. What is the sum of the radius of circle B and the x-coordinate of its center?",
+      answer, wrongs,
       [
-        "Use the condition x = 2y before solving the entire system. It reduces each equation to one variable.",
-        "Substitute x = 2y into the first equation: [2(k + 4) − 3]y = " + A + ", so (2k + 5)y = " + A + ".",
-        "Substitute into the second equation: [4 + (k − 1)]y = " + B + ", so (k + 3)y = " + B + ".",
-        "Because the same nonzero y must satisfy both equations, equate the two expressions for y and cross-multiply.",
-        "This gives " + A + "(k + 3) = " + B + "(2k + 5). Simplifying leaves k = " + k0 + ".",
-        "Check: with k = " + k0 + ", the equations give y = " + t + " and x = " + (2 * t) + "; the condition x = 2y is satisfied."
+        "First find the perpendicular distance from the center of circle A to the common chord line. Use the point-to-line formula: |5(" + centerX + ") + 12(" + centerY + ") − " + lineConstant + "|/√(5² + 12²) = " + distanceA + ".",
+        "The radius of circle A is " + radiusA + ", so the half-length of the common chord is √(" + radiusA + "² − " + distanceA + "²) = " + halfChord + ".",
+        "The center of circle B is " + distanceB + " units from the same chord. Its radius is therefore √(" + halfChord + "² + " + distanceB + "²) = " + radiusB + ".",
+        "Write the center of B as (x, 2x + " + nScale + "). Its perpendicular distance from the chord is |5x + 12(2x + " + nScale + ") − " + lineConstant + "|/13 = " + distanceB + ".",
+        "This gives |29x − 29(" + nScale + ") − 5| = " + (117 * nScale) + ". Solving the two linear cases gives x = " + centerBX + " or x = " + fraction(5 - 88 * nScale, 29) + ".",
+        "The second value is negative, so the positive-coordinate condition selects x = " + centerBX + ".",
+        "The requested sum is " + radiusB + " + " + centerBX + " = " + answer + "."
       ],
-      ["y=" + A + "/(2k+5)", "y=" + B + "/(k+3)", "x=2y", "k=" + k0],
       [
-        "Enter each expression for y as a function of k.",
-        "Set the expressions equal and solve for the intersection of the two rational functions.",
-        "The valid parameter is k = " + k0 + "; substitute it back into both original equations."
+        "(x-" + centerX + ")^2+(y-(" + centerY + "))^2=" + (radiusA * radiusA),
+        "5x+12y=" + lineConstant,
+        "distance=abs(5*x+12*y-" + lineConstant + ")/13",
+        "y=2x+" + nScale,
+        "distance=" + distanceB,
+        "x=" + centerBX,
+        "rB=sqrt(" + halfChord + "^2+" + distanceB + "^2)"
+      ],
+      [
+        "Graph circle A and the common chord line; use the center-to-line distance to find the chord's half-length.",
+        "Use the line-to-center distance for circle B to calculate its radius with the Pythagorean theorem.",
+        "Substitute y = 2x + " + nScale + " into the point-to-line distance equation and solve both absolute-value cases.",
+        "Discard the negative x-coordinate, then add the remaining x-coordinate to circle B's radius."
       ]
     );
   }
