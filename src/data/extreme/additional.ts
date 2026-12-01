@@ -340,7 +340,8 @@ const advanced: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
       "Use the quadratic form to verify their sum without needing their individual radical forms."
     ]
   );
-}
+});
+
 const data: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
   const family = Math.floor(index / 5);
   const n = index % 5 + 1;
