@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getLearnerIdentity, saveLearnerName, type LearnerIdentity } from "@/lib/learner";
-import { ArrowDownRight, ArrowRight, ChartColumn, Compass, Flame, Landmark, LockKeyhole, Sigma, Spline, Sparkles, Trophy } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ChartColumn, Compass, Landmark, LockKeyhole, Sigma, Spline, Sparkles, Trophy } from "lucide-react";
 import { domains, questions, questionsIn } from "@/data/questions";
 import { Reveal } from "@/components/reveal";
 import { useDesk } from "@/lib/desk";
@@ -273,24 +273,6 @@ function Home() {
         </section>
       </Reveal>
 
-      <Reveal delay={105}>
-        <Link to="/extreme" className="extreme-home-card group flex flex-col gap-5 rounded-2xl p-5 shadow-card transition-all hover:-translate-y-1 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="flex items-start gap-4">
-            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-[#bd914d]/40 bg-[#f1e4ca] text-[#8d6b35]">
-              <Flame className="size-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="eyebrow">For your hardest practice</p>
-              <h2 className="mt-1 font-display text-2xl text-ink">Extreme Challenge: 100 questions</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">25 original, highest-difficulty questions per SAT Math domain, detailed worked solutions, and a dedicated Desmos walkthrough for every challenge.</p>
-            </div>
-          </div>
-          <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#102633] px-5 text-sm font-bold text-white transition-colors group-hover:bg-[#1f526d]">
-            Enter the challenge <ArrowRight className="size-4" aria-hidden="true" />
-          </span>
-        </Link>
-      </Reveal>
-
       <Reveal delay={110}>
         <section className="flex flex-col gap-4 rounded-2xl border border-[#173f59]/20 bg-[#fff9ed]/75 p-5 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex items-start gap-4">
@@ -344,7 +326,7 @@ function Home() {
         </section>
       </Reveal>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {domains.map((domain, index) => {
           const Icon = icons[domain.id];
           const set = questionsIn(domain.id);
@@ -381,31 +363,6 @@ function Home() {
             </Reveal>
           );
         })}
-        <Reveal delay={260} className="h-full">
-          <Link to="/extreme" className="hall-card group h-full">
-            <div className="flex items-start justify-between gap-3">
-              <span className="inline-flex size-12 items-center justify-center rounded-xl border border-[#b88b43]/30 bg-[#efe2c7] text-[#8d6b35] transition-colors group-hover:bg-[#173f59] group-hover:text-[#fff9ed]">
-                <Flame className="size-5" aria-hidden="true" />
-              </span>
-              <span className="hall-index">100</span>
-            </div>
-            <h3 className="mt-6 font-display text-xl font-semibold leading-snug text-[#142633]">Extreme 100</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">100 original, ultra-challenging questions: 25 in each SAT Math domain, with detailed solutions and Desmos walkthroughs.</p>
-            <div className="mt-6 border-t border-[#d8c8a8] pt-4">
-              <div className="mb-3 flex items-center justify-between gap-2 text-xs">
-                <span className="font-semibold uppercase tracking-[.15em] text-[#8d6b35]">Challenge collection</span>
-                <span className="font-bold tabular-nums text-[#142633]">100 questions</span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-[#ded2ba]">
-                <div className="h-full w-full rounded-full bg-gradient-to-r from-[#438b83] to-[#bd914d]" />
-              </div>
-              <div className="mt-4 flex items-center justify-between text-sm font-bold text-[#1f526d]">
-                <span>Enter challenge</span>
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </div>
-            </div>
-          </Link>
-        </Reveal>
       </section>
     </div>
   );
