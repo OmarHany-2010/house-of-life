@@ -74,29 +74,34 @@ const algebra: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
   }
 
   if (family === 1) {
-    const p = n + 2;
-    const u = 11 + 2 * n;
-    const slope = 2 + (n % 3);
-    const v = u + slope * (u - p);
-    const q = p + n + 4;
-    const answer = u + slope * (q - p);
+    const u = 8 + n;
+    const slopeF = 2 + (n % 3);
+    const v = u + slopeF * (u - 2);
+    const p = n + 1;
+    const q = 10 + 2 * n;
+    const slopeG = 3 + (n % 2);
+    const r = q + slopeG * (q - p);
+    const t = p + 3;
+    const interceptF = u - 2 * slopeF;
+    const interceptG = q - slopeG * p;
+    const gAtT = slopeG * t + interceptG;
+    const answer = slopeF * gAtT + interceptF;
+    const fAtT = slopeF * t + interceptF;
     return make(
-      id, "Algebra", "Linear functions · nested function values",
-      "A linear function f satisfies f(" + p + ") = " + u + " and f(f(" + p + ")) = " + v + ". What is f(" + q + ")?",
-      String(answer), [String(answer + slope), String(answer - (q - p)), String(v + q)],
+      id, "Algebra", "Function composition · reconstructing two linear functions",
+      "Two linear functions f and g satisfy f(2) = " + u + ", f(" + u + ") = " + v + ", g(" + p + ") = " + q + ", and g(" + q + ") = " + r + ". What is f(g(" + t + "))?",
+      String(answer), [String(answer + slopeF), String(answer - slopeG), String(fAtT)],
       [
-        "The first condition gives f(" + p + ") = " + u + ". Therefore the second condition is f(" + u + ") = " + v + ".",
-        "The two points on the graph are (" + p + ", " + u + ") and (" + u + ", " + v + "). The slope is (" + v + " − " + u + ")/(" + u + " − " + p + ") = " + slope + ".",
-        "Write f(x) = " + slope + "x + b. Substituting (" + p + ", " + u + ") gives b = " + u + " − " + slope + "·" + p + " = " + (u - slope * p) + ".",
-        "Now evaluate f(" + q + ") = " + slope + "·" + q + " + " + (u - slope * p) + " = " + answer + ".",
-        "The nested notation matters: f(f(p)) is not f(p) + p. First evaluate the inside function, then use that output as the next input."
+        "Use f(2) = " + u + " and f(" + u + ") = " + v + " as two points on the graph of f.",
+        "The slope of f is (" + v + " − " + u + ")/(" + u + " − 2) = " + slopeF + ". Its intercept is " + u + " − " + slopeF + "·2 = " + interceptF + ", so f(z) = " + slopeF + "z + " + interceptF + ".",
+        "Use g(" + p + ") = " + q + " and g(" + q + ") = " + r + " as two points on the graph of g.",
+        "The slope of g is (" + r + " − " + q + ")/(" + q + " − " + p + ") = " + slopeG + ". Its intercept is " + q + " − " + slopeG + "·" + p + " = " + interceptG + ", so g(x) = " + slopeG + "x + " + interceptG + ".",
+        "Evaluate the inside function first: g(" + t + ") = " + slopeG + "·" + t + " + " + interceptG + " = " + gAtT + ".",
+        "Now use that output as the input to f: f(" + gAtT + ") = " + slopeF + "·" + gAtT + " + " + interceptF + " = " + answer + ".",
+        "The order matters: f(g(t)) means apply g first and then f."
       ],
-      ["A=(" + p + "," + u + ")", "B=(" + u + "," + v + ")", "m=(" + v + "-" + u + ")/(" + u + "-" + p + ")", "y=" + slope + "x+" + (u - slope * p), "f(" + q + ")"],
-      [
-        "Plot the two points determined by the nested function values.",
-        "Use the line through those points to define f(x).",
-        "Evaluate the line at x = " + q + "; the y-value is " + answer + "."
-      ]
+      ["f(x)=" + slopeF + "x+" + interceptF, "g(x)=" + slopeG + "x+" + interceptG, "g(" + t + ")=" + gAtT, "f(" + gAtT + ")"],
+      ["Enter the two points for f and use them to define its line.", "Repeat for g; keep the two function definitions separate.", "Evaluate g(" + t + ") first, then substitute that value into f."]
     );
   }
 
@@ -163,27 +168,29 @@ const algebra: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
     );
   }
 
-  const x1 = n + 2;
-  const y1 = 3 * n + 1;
-  const x2 = x1 + n + 3;
-  const y2 = y1 + 2 * n + 5;
-  const m = (y2 - y1) / (x2 - x1);
-  const b = y1 - m * x1;
-  const targetX = x2 + n + 2;
-  const answer = m * targetX + b;
+  const m1 = n + 2;
+  const b1 = 3 * n + 1;
+  const m2 = 2 * n + 1;
+  const x0 = n + 3;
+  const b2 = (2 * m1 - m2) * x0 - m1 - 3 * m2 + b1;
+  const answer = x0;
+  const fPoints = "(0, " + b1 + ") and (2, " + (2 * m1 + b1) + ")";
+  const gPoints = "(1, " + (m2 + b2) + ") and (4, " + (4 * m2 + b2) + ")";
   return make(
-    id, "Algebra", "Linear models · reconstructing a function from constraints",
-    "A linear function g passes through (" + x1 + ", " + y1 + ") and (" + x2 + ", " + y2 + "). What is g(" + targetX + ")?",
-    fmt(answer), [fmt(answer + m), fmt(answer - 2), fmt(answer + 3 * m)],
+    id, "Algebra", "Linear functions · composed inputs and an intersection condition",
+    "Linear functions f and g pass through " + fPoints + " and " + gPoints + ", respectively. What value of x satisfies f(2x − 1) = g(x + 3)?",
+    String(answer), [String(answer - 1), String(answer + 1), String(2 * answer)],
     [
-      "Find the slope from the two data points: m = (" + y2 + " − " + y1 + ")/(" + x2 + " − " + x1 + ") = " + fmt(m) + ".",
-      "Use y = mx + b and substitute (" + x1 + ", " + y1 + ") to get b = " + fmt(b) + ".",
-      "The model is g(x) = " + fmt(m) + "x " + (b < 0 ? "− " : "+ ") + fmt(Math.abs(b)) + ".",
-      "Evaluate at the requested input: g(" + targetX + ") = " + fmt(m) + "(" + targetX + ") " + (b < 0 ? "− " : "+ ") + fmt(Math.abs(b)) + " = " + fmt(answer) + ".",
-      "Check the model against the second supplied point before evaluating the new input."
+      "First reconstruct each function from its two points.",
+      "For f, the slope is [" + (2 * m1 + b1) + " − " + b1 + "]/(2 − 0) = " + m1 + ", so f(x) = " + m1 + "x + " + b1 + ".",
+      "For g, the slope is [" + (4 * m2 + b2) + " − (" + (m2 + b2) + ")]/(4 − 1) = " + m2 + ", so g(x) = " + m2 + "x + " + b2 + ".",
+      "Substitute the composite inputs: f(2x − 1) = " + (2 * m1) + "x − " + m1 + " + " + b1 + "; g(x + 3) = " + m2 + "x + " + (3 * m2) + " + " + b2 + ".",
+      "Set the expressions equal and collect the x-terms. The resulting linear equation is [" + (2 * m1 - m2) + "]x = " + ((2 * m1 - m2) * x0) + ".",
+      "Divide by the coefficient to obtain x = " + x0 + ".",
+      "Substitution into the two original function expressions confirms that the outputs match."
     ],
-    ["(" + x1 + "," + y1 + ")", "(" + x2 + "," + y2 + ")", "y=" + fmt(m) + "x+" + fmt(b), "g(" + targetX + ")"],
-    ["Enter both known points in a Desmos table.", "Fit a linear model and verify that it passes through both points.", "Evaluate the fitted function at x = " + targetX + "."]
+    ["f(x)=" + m1 + "x+" + b1, "g(x)=" + m2 + "x+" + b2, "f(2x-1)", "g(x+3)", "x=" + x0],
+    ["Plot both reconstructed lines.", "Enter f(2x − 1) and g(x + 3) as separate expressions.", "The x-coordinate where the expressions agree is " + x0 + "."]
   );
 });
 
@@ -525,52 +532,56 @@ const geometry: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
   }
 
   if (family === 3) {
-    const ratio = n + 2;
     const scale = n + 1;
+    const areaRatioNumerator = 4;
+    const areaRatioDenominator = (n + 3) * (n + 3);
+    const linearScale = (n + 3) / 2;
     const smallPerimeter = 12 * scale;
     const smallArea = 6 * scale * scale;
-    const largePerimeter = smallPerimeter * ratio;
-    const largeArea = smallArea * ratio * ratio;
+    const largePerimeter = smallPerimeter * linearScale;
+    const largeArea = smallArea * linearScale * linearScale;
     const answer = largePerimeter + smallArea;
     return make(
-      id, "Geometry & Trigonometry", "Similar figures · scale factors, area, and perimeter",
-      "Two similar triangles have corresponding side lengths in the ratio 1:" + ratio + ". The smaller triangle has perimeter " + smallPerimeter + " units and area " + smallArea + " square units. What is the sum of the larger triangle's perimeter and the smaller triangle's area?",
-      String(answer), [String(largePerimeter + largeArea), String(smallPerimeter * ratio * ratio + smallArea), String(largePerimeter + smallArea / ratio)],
+      id, "Geometry & Trigonometry", "Similar figures · converting area scale to linear scale",
+      "Two similar right triangles have an area ratio (smaller : larger) of " + areaRatioNumerator + ":" + areaRatioDenominator + ". The smaller triangle has perimeter " + smallPerimeter + " units and area " + smallArea + " square units. What is the sum of the larger triangle's perimeter and the smaller triangle's area?",
+      String(answer), [String(largePerimeter + largeArea), String(smallPerimeter * areaRatioDenominator / areaRatioNumerator + smallArea), String(largePerimeter + smallArea / linearScale)],
       [
-        "The linear scale factor from the smaller triangle to the larger triangle is " + ratio + ".",
-        "Perimeter scales linearly, so the larger perimeter is " + smallPerimeter + " × " + ratio + " = " + largePerimeter + ".",
-        "Area scales by the square of the linear factor, so the larger area would be " + smallArea + " × " + ratio + "² = " + largeArea + "; however, the question asks for the larger perimeter plus the smaller area.",
-        "The requested sum is " + largePerimeter + " + " + smallArea + " = " + answer + ".",
-        "Keep the scale rules separate: lengths and perimeters use the first power of the scale factor, while areas use its square."
+        "For similar figures, the ratio of areas is the square of the ratio of corresponding lengths.",
+        "The linear scale factor is therefore √(" + areaRatioDenominator + "/" + areaRatioNumerator + ") = " + linearScale + ".",
+        "Perimeter scales linearly, so the larger perimeter is " + smallPerimeter + " × " + linearScale + " = " + largePerimeter + ".",
+        "Area scales by the square of the linear factor. The larger area would be " + smallArea + " × " + linearScale + "² = " + largeArea + " square units.",
+        "The question asks for the larger perimeter plus the smaller area, not the larger area. The requested sum is " + largePerimeter + " + " + smallArea + " = " + answer + ".",
+        "The common trap is to use the area scale factor as if it were a length scale factor. Take the square root first when converting area ratio to side ratio."
       ],
-      ["scale=" + ratio, "Psmall=" + smallPerimeter, "Asmall=" + smallArea, "Plarge=Psmall*scale", "Plarge+Asmall"],
-      ["Enter the linear scale factor.", "Multiply the small perimeter by the factor once.", "Add the original small-triangle area to obtain " + answer + "."]
+      ["areaRatio=" + areaRatioNumerator + "/" + areaRatioDenominator, "linearScale=sqrt(" + areaRatioDenominator + "/" + areaRatioNumerator + ")", "Plarger=" + smallPerimeter + "*linearScale", "Asmaller=" + smallArea, "Plarger+Asmaller"],
+      ["Enter the area ratio and take its square root to find the corresponding length ratio.", "Multiply the smaller perimeter by the linear scale factor.", "Add the original smaller area, as requested."]
     );
   }
 
   const p = 9 * n;
   const q = 16 * n;
   const hypotenuse = p + q;
-  const altitude = Math.sqrt(p * q);
   const leg1 = Math.sqrt(p * hypotenuse);
   const leg2 = Math.sqrt(q * hypotenuse);
-  const area = hypotenuse * altitude / 2;
-  const answer = fmt(leg1) + " and " + fmt(leg2);
+  const inradius = (leg1 + leg2 - hypotenuse) / 2;
+  const circumference = 2 * Math.PI * inradius;
+  const answer = 10 * n;
   return make(
-    id, "Geometry & Trigonometry", "Right triangles · altitude to the hypotenuse and geometric means",
-    "In a right triangle, the altitude to the hypotenuse divides the hypotenuse into segments of " + p + " and " + q + " units. What are the lengths of the two legs?",
-    answer, [fmt(Math.sqrt(p * p + q * q)) + " and " + fmt(hypotenuse), fmt(p + q) + " and " + fmt(altitude), fmt(Math.sqrt(p * hypotenuse)) + " and " + fmt(Math.sqrt(p * q))],
+    id, "Geometry & Trigonometry", "Right triangles · altitude theorem and incircle radius",
+    "In a right triangle, the altitude to the hypotenuse divides it into segments of " + p + " and " + q + " units. A circle is inscribed in the triangle. What is the circumference of the circle, in terms of π?",
+    String(answer) + "π", [String(5 * n) + "π", String(12 * n) + "π", String(25 * n) + "π"],
     [
-      "The whole hypotenuse is the sum of the two segments: " + p + " + " + q + " = " + hypotenuse + ".",
-      "By the right-triangle altitude theorem, each leg is the geometric mean of the hypotenuse and the adjacent hypotenuse segment.",
-      "The leg adjacent to the " + p + "-unit segment has length √(" + p + " × " + hypotenuse + ") = " + fmt(leg1) + ".",
-      "The other leg has length √(" + q + " × " + hypotenuse + ") = " + fmt(leg2) + ".",
-      "The altitude itself is √(" + p + " × " + q + ") = " + fmt(altitude) + ", which provides an independent check through the area formula.",
-      "Do not mistake the altitude for either leg; each leg uses the full hypotenuse multiplied by its adjacent segment."
+      "The full hypotenuse is the sum of the two segments: " + p + " + " + q + " = " + hypotenuse + ".",
+      "By the right-triangle altitude theorem, the two legs are geometric means: √(" + p + " × " + hypotenuse + ") = " + fmt(leg1) + " and √(" + q + " × " + hypotenuse + ") = " + fmt(leg2) + ".",
+      "For a right triangle with legs a and b and hypotenuse c, the inradius is (a + b − c)/2.",
+      "Substitute: r = (" + fmt(leg1) + " + " + fmt(leg2) + " − " + hypotenuse + ")/2 = " + fmt(inradius) + ".",
+      "The circle's circumference is 2πr = " + answer + "π.",
+      "Do not confuse the altitude to the hypotenuse with the inradius; they are different lengths determined by different relationships."
     ],
-    ["c=" + p + "+" + q, "leg1=sqrt(" + p + "*c)", "leg2=sqrt(" + q + "*c)", "altitude=sqrt(" + p + "*" + q + ")", "area=c*altitude/2"],
-    ["Enter the two hypotenuse segments and add them to get the full hypotenuse.", "Use the geometric-mean relationship for each leg.", "Check the result with the Pythagorean theorem."]
+    ["c=" + p + "+" + q, "a=sqrt(" + p + "*c)", "b=sqrt(" + q + "*c)", "r=(a+b-c)/2", "C=2*pi*r"],
+    ["Find the full hypotenuse by adding the two segments.", "Use the geometric-mean theorem to calculate both legs.", "Calculate the inradius and then the circumference."]
   );
+
 });
 
 export const additionalExtremeQuestions: ExtremeQuestion[] = [
