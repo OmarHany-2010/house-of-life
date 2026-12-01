@@ -8,11 +8,11 @@ import { extremeQuestions, type ExtremeCategory, type ExtremeQuestion } from "@/
 export const Route = createFileRoute("/extreme")({ component: ExtremeChallenge });
 
 type AnswerRecord = { choice: string; correct: boolean };
-type FilterCategory = "All 200" | ExtremeCategory;
+type FilterCategory = "All 100" | ExtremeCategory;
 const STORAGE_KEY = "mastering-sat-extreme-progress-v1";
 
 const filters: FilterCategory[] = [
-  "All 200",
+  "All 100",
   "Algebra",
   "Advanced Math",
   "Problem Solving & Data Analysis",
@@ -31,14 +31,14 @@ function readSavedAnswers(): Record<string, AnswerRecord> {
 }
 
 function ExtremeChallenge() {
-  const [filter, setFilter] = useState<FilterCategory>("All 200");
+  const [filter, setFilter] = useState<FilterCategory>("All 100");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, AnswerRecord>>(readSavedAnswers);
   const [draftChoice, setDraftChoice] = useState<string | null>(null);
   const [showSolution, setShowSolution] = useState(false);
 
   const filteredQuestions = useMemo(
-    () => filter === "All 200"
+    () => filter === "All 100"
       ? extremeQuestions
       : extremeQuestions.filter((question) => question.category === filter),
     [filter],
@@ -121,7 +121,7 @@ function ExtremeChallenge() {
               <p className="home-kicker">The highest difficulty collection</p>
               <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-.035em] text-[#fff8e9] sm:text-4xl lg:text-5xl">
                 Extreme Challenge
-                <span className="block text-[#dfbd82]">200 questions. No easy shortcuts.</span>
+                <span className="block text-[#dfbd82]">{extremeQuestions.length} questions. No easy shortcuts.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">
                 Original, extra-difficult SAT Math practice across all four domains. Every question includes a detailed solution and a separate Desmos walkthrough.
@@ -167,8 +167,8 @@ function ExtremeChallenge() {
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter extreme questions by domain">
             {filters.map((item) => {
               const selected = filter === item;
-              const count = item === "All 200"
-                ? 200
+              const count = item === "All 100"
+                ? extremeQuestions.length
                 : extremeQuestions.filter((question) => question.category === item).length;
               return (
                 <button
