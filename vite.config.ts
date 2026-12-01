@@ -8,6 +8,7 @@ import { defineConfig } from "vite";
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  base: process.env.GITHUB_PAGES === "true" ? "/house-of-life/" : "/",
   plugins: [tanstackRouter({ target: "react" }), react(), tailwindcss()],
   resolve: {
     alias: {
