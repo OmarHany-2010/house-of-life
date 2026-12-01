@@ -376,7 +376,7 @@ function ExtremeChallenge() {
               solutionSteps={record ? active.desmosSteps : undefined}
             />
           </div>
-        </Reveal>/Reveal>
+        </Reveal>
       </div>
 
     </div>
