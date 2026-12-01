@@ -319,7 +319,7 @@ const advanced: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
   }
 
   const h = n + 1;
-  const k = n + 5;
+  const k = n + 6;
   const answer = h + k + 2;
   return make(
     id, "Advanced Math", "Rational equations · denominator restrictions and Vieta's formulas",
