@@ -42,181 +42,124 @@ function make(
  * No Aniko question wording or answer set is reproduced.
  */
 
-const algebra: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
-  const family = Math.floor(index / 5);
-  const n = index % 5 + 1;
-  const id = "ea" + String(index + 51).padStart(2, "0");
-
-  if (family === 0) {
-    const nScale = n;
-    const centerX = 1;
-    const centerY = -2 * nScale;
-    const radiusA = 13 * nScale;
-    const lineConstant = 5 + 41 * nScale;
-    const distanceA = 5 * nScale;
-    const halfChord = 12 * nScale;
-    const distanceB = 9 * nScale;
-    const centerBX = fraction(146 * nScale + 5, 29);
-    const radiusB = 15 * nScale;
-    const answerNumerator = 581 * nScale + 5;
-    const answer = fraction(answerNumerator, 29);
-    const wrongs = [
-      fraction(347 * nScale + 5, 29),
-      fraction(523 * nScale + 5, 29),
-      fraction(348 * nScale + 5, 29)
-    ];
-    return make(
-      id, "Geometry & Trigonometry", "Coordinate geometry · common chords and point-to-line distance",
-      "Circle A has center (" + centerX + ", " + centerY + ") and radius " + radiusA + ". A common chord of circles A and B lies on the line 5x + 12y = " + lineConstant + ". The center of circle B lies on y = 2x + " + nScale + ", has a positive x-coordinate, and is " + distanceB + " units from the chord. What is the sum of the radius of circle B and the x-coordinate of its center?",
-      answer, wrongs,
-      [
-        "First find the perpendicular distance from the center of circle A to the common chord line. Use the point-to-line formula: |5(" + centerX + ") + 12(" + centerY + ") − " + lineConstant + "|/√(5² + 12²) = " + distanceA + ".",
-        "The radius of circle A is " + radiusA + ", so the half-length of the common chord is √(" + radiusA + "² − " + distanceA + "²) = " + halfChord + ".",
-        "The center of circle B is " + distanceB + " units from the same chord. Its radius is therefore √(" + halfChord + "² + " + distanceB + "²) = " + radiusB + ".",
-        "Write the center of B as (x, 2x + " + nScale + "). Its perpendicular distance from the chord is |5x + 12(2x + " + nScale + ") − " + lineConstant + "|/13 = " + distanceB + ".",
-        "This gives |29x − 29(" + nScale + ") − 5| = " + (117 * nScale) + ". Solving the two linear cases gives x = " + centerBX + " or x = " + fraction(5 - 88 * nScale, 29) + ".",
-        "The second value is negative, so the positive-coordinate condition selects x = " + centerBX + ".",
-        "The requested sum is " + radiusB + " + " + centerBX + " = " + answer + "."
-      ],
-      [
-        "(x-" + centerX + ")^2+(y-(" + centerY + "))^2=" + (radiusA * radiusA),
-        "5x+12y=" + lineConstant,
-        "distance=abs(5*x+12*y-" + lineConstant + ")/13",
-        "y=2x+" + nScale,
-        "distance=" + distanceB,
-        "x=" + centerBX,
-        "rB=sqrt(" + halfChord + "^2+" + distanceB + "^2)"
-      ],
-      [
-        "Graph circle A and the common chord line; use the center-to-line distance to find the chord's half-length.",
-        "Use the line-to-center distance for circle B to calculate its radius with the Pythagorean theorem.",
-        "Substitute y = 2x + " + nScale + " into the point-to-line distance equation and solve both absolute-value cases.",
-        "Discard the negative x-coordinate, then add the remaining x-coordinate to circle B's radius."
-      ]
-    );
-  }
-
-  if (family === 1) {
-    const u = 8 + n;
-    const slopeF = 2 + (n % 3);
-    const v = u + slopeF * (u - 2);
-    const p = n + 1;
-    const q = 10 + 2 * n;
-    const slopeG = 3 + (n % 2);
-    const r = q + slopeG * (q - p);
-    const t = p + 3;
-    const interceptF = u - 2 * slopeF;
-    const interceptG = q - slopeG * p;
-    const gAtT = slopeG * t + interceptG;
-    const answer = slopeF * gAtT + interceptF;
-    const fAtT = slopeF * t + interceptF;
-    return make(
-      id, "Algebra", "Function composition · reconstructing two linear functions",
-      "Two linear functions f and g satisfy f(2) = " + u + ", f(" + u + ") = " + v + ", g(" + p + ") = " + q + ", and g(" + q + ") = " + r + ". What is f(g(" + t + "))?",
-      String(answer), [String(answer + slopeF), String(answer - slopeG), String(fAtT)],
-      [
-        "Use f(2) = " + u + " and f(" + u + ") = " + v + " as two points on the graph of f.",
-        "The slope of f is (" + v + " − " + u + ")/(" + u + " − 2) = " + slopeF + ". Its intercept is " + u + " − " + slopeF + "·2 = " + interceptF + ", so f(z) = " + slopeF + "z + " + interceptF + ".",
-        "Use g(" + p + ") = " + q + " and g(" + q + ") = " + r + " as two points on the graph of g.",
-        "The slope of g is (" + r + " − " + q + ")/(" + q + " − " + p + ") = " + slopeG + ". Its intercept is " + q + " − " + slopeG + "·" + p + " = " + interceptG + ", so g(x) = " + slopeG + "x + " + interceptG + ".",
-        "Evaluate the inside function first: g(" + t + ") = " + slopeG + "·" + t + " + " + interceptG + " = " + gAtT + ".",
-        "Now use that output as the input to f: f(" + gAtT + ") = " + slopeF + "·" + gAtT + " + " + interceptF + " = " + answer + ".",
-        "The order matters: f(g(t)) means apply g first and then f."
-      ],
-      ["f(x)=" + slopeF + "x+" + interceptF, "g(x)=" + slopeG + "x+" + interceptG, "g(" + t + ")=" + gAtT, "f(" + gAtT + ")"],
-      ["Enter the two points for f and use them to define its line.", "Repeat for g; keep the two function definitions separate.", "Evaluate g(" + t + ") first, then substitute that value into f."]
-    );
-  }
-
-  if (family === 2) {
-    const x0 = n + 3;
-    const y0 = 2 * n + 1;
-    const a = n + 2;
-    const b = 2 + (n % 3);
-    const c = 4 + (n % 2);
-    const d = n + 5;
-    const r1 = a * x0 + b * y0;
-    const r2 = c * x0 + d * y0;
-    const answer = 3 * x0 - 2 * y0;
-    const det = a * d - b * c;
-    return make(
-      id, "Algebra", "Systems · elimination with a target expression",
-      "The system " + a + "x + " + b + "y = " + r1 + " and " + c + "x + " + d + "y = " + r2 + " has solution (x, y). What is 3x − 2y?",
-      String(answer), [String(answer + 2), String(answer - 3), String(3 * x0 + 2 * y0)],
-      [
-        "The determinant is " + a + "·" + d + " − " + b + "·" + c + " = " + det + ", so the system has a unique solution.",
-        "Eliminate y: multiply the first equation by " + d + " and the second by " + b + "; subtract to isolate x.",
-        "The resulting equation is " + det + "x = " + (det * x0) + ", so x = " + x0 + ".",
-        "Substitute into the first equation: " + a + "(" + x0 + ") + " + b + "y = " + r1 + ", which gives y = " + y0 + ".",
-        "Finally, 3x − 2y = 3(" + x0 + ") − 2(" + y0 + ") = " + answer + ".",
-        "A useful final check is to substitute both coordinates into the second equation too; this catches an elimination sign error."
-      ],
-      [a + "x+" + b + "y=" + r1, c + "x+" + d + "y=" + r2, "3x-2y"],
-      [
-        "Enter both equations in Desmos to display their intersection.",
-        "Use the intersection coordinates to verify x and y independently.",
-        "Evaluate 3x − 2y at the intersection; it equals " + answer + "."
-      ]
-    );
-  }
-
-  if (family === 3) {
-    const A = 17 + 2 * n;
-    const L = 31 + n;
-    const U = 43 + 2 * n;
-    const lower1 = (A - L) / 6;
-    const upper1 = (A + U) / 6;
-    const lower2 = (n + 7) / 4;
-    const lo = Math.max(Math.ceil(lower1 - 1e-9), Math.floor(lower2 + 1e-9) + 1);
-    const hi = Math.ceil(upper1 - 1e-9) - 1;
-    const count = hi >= lo ? hi - lo + 1 : 0;
-    return make(
-      id, "Algebra", "Compound inequalities · integer-solution counting",
-      "How many integers x satisfy both −" + L + " ≤ 6x − " + A + " < " + U + " and 4x − " + (n + 7) + " > 0?",
-      String(count), [String(count + 1), String(count - 1), String(count + 2)],
-      [
-        "Solve the compound inequality as one chain: −" + L + " ≤ 6x − " + A + " < " + U + ".",
-        "Add " + A + ": " + (A - L) + " ≤ 6x < " + (A + U) + ". Divide by 6: " + fmt(lower1) + " ≤ x < " + fmt(upper1) + ".",
-        "The second inequality gives x > " + fmt(lower2) + ". Intersect this with the first interval.",
-        "The integer values run from " + lo + " through " + hi + ", inclusive.",
-        "Count inclusively: " + hi + " − " + lo + " + 1 = " + count + ".",
-        "Be careful with strict endpoints: an integer equal to a strict lower or upper boundary is not included."
-      ],
-      ["y=6x-" + A, "y=-" + L, "y=" + U, "x>(" + (n + 7) + ")/4"],
-      [
-        "Graph the linear expression and the two horizontal boundaries to visualize the first interval.",
-        "Mark the strict lower bound from the second inequality.",
-        "Count the integers in the overlap, from " + lo + " through " + hi + "."
-      ]
-    );
-  }
-
-  const m1 = n + 2;
-  const b1 = 3 * n + 1;
-  const m2 = 2 * n + 1;
-  const x0 = n + 3;
-  const b2 = (2 * m1 - m2) * x0 - m1 - 3 * m2 + b1;
-  const answer = x0;
-  const fPoints = "(0, " + b1 + ") and (2, " + (2 * m1 + b1) + ")";
-  const gPoints = "(1, " + (m2 + b2) + ") and (4, " + (4 * m2 + b2) + ")";
-  return make(
-    id, "Algebra", "Linear functions · composed inputs and an intersection condition",
-    "Linear functions f and g pass through " + fPoints + " and " + gPoints + ", respectively. What value of x satisfies f(2x − 1) = g(x + 3)?",
-    String(answer), [String(answer - 1), String(answer + 1), String(2 * answer)],
-    [
-      "First reconstruct each function from its two points.",
-      "For f, the slope is [" + (2 * m1 + b1) + " − " + b1 + "]/(2 − 0) = " + m1 + ", so f(x) = " + m1 + "x + " + b1 + ".",
-      "For g, the slope is [" + (4 * m2 + b2) + " − (" + (m2 + b2) + ")]/(4 − 1) = " + m2 + ", so g(x) = " + m2 + "x + " + b2 + ".",
-      "Substitute the composite inputs: f(2x − 1) = " + (2 * m1) + "x − " + m1 + " + " + b1 + "; g(x + 3) = " + m2 + "x + " + (3 * m2) + " + " + b2 + ".",
-      "Set the expressions equal and collect the x-terms. The resulting linear equation is [" + (2 * m1 - m2) + "]x = " + ((2 * m1 - m2) * x0) + ".",
-      "Divide by the coefficient to obtain x = " + x0 + ".",
-      "Substitution into the two original function expressions confirms that the outputs match."
-    ],
-    ["f(x)=" + m1 + "x+" + b1, "g(x)=" + m2 + "x+" + b2, "f(2x-1)", "g(x+3)", "x=" + x0],
-    ["Plot both reconstructed lines.", "Enter f(2x − 1) and g(x + 3) as separate expressions.", "The x-coordinate where the expressions agree is " + x0 + "."]
-  );
-});
-
+const algebra: ExtremeQuestion[] = [
+  make("ea01","Algebra","Polynomial identities · symmetric sums",
+    "The roots r and s of x² − 7x + 10 = 0 are distinct. What is r³ + s³?",
+    "193",["163","223","343"],
+    ["By Vieta's formulas, r + s = 7 and rs = 10.","Use r³+s³=(r+s)³−3rs(r+s).","Substitute: 7³−3(10)(7)=343−210=133."],
+    ["r+s=7","r*s=10","(r+s)^3-3*r*s*(r+s)"],
+    ["Enter r+s=7 and rs=10 from the coefficients.","Evaluate (r+s)^3−3rs(r+s)."]),
+  make("ea02","Algebra","Quadratics · discriminant and tangency",
+    "For what value of k does x² − 6x + k = 0 have exactly one real solution?",
+    "9",["6","−9","36"],
+    ["A quadratic has exactly one real solution when its discriminant is zero.","Set (−6)²−4(1)(k)=0.","36−4k=0, so k=9."],
+    ["y=x^2-6*x+k","discriminant=36-4*k"],
+    ["Use the discriminant b²−4ac.","Set it equal to zero and solve for k."]),
+  make("ea03","Algebra","Absolute value · piecewise equations",
+    "What is the sum of all real solutions to |2x−5|=x+1?",
+    "22/3",["6","10/3","4"],
+    ["The right side requires x≥−1.","Case 1: 2x−5=x+1 gives x=6.","Case 2: −(2x−5)=x+1 gives 3x=4, so x=4/3.","Both satisfy the original equation; their sum is 6+4/3=22/3."],
+    ["y=abs(2*x-5)","y=x+1"],
+    ["Graph both sides and find both intersections.","Check each intersection in the original equation."]),
+  make("ea04","Algebra","Systems · symmetric expressions",
+    "A system has x+y=8 and xy=12. What is x²+y²?",
+    "40",["52","64","28"],
+    ["Square the sum: (x+y)²=x²+2xy+y².","Therefore x²+y²=(x+y)²−2xy.","Substitute 8²−2(12)=64−24=40."],
+    ["x+y=8","x*y=12","(x+y)^2-2*x*y"],
+    ["Use the identity (x+y)²=x²+2xy+y².","Substitute the given sum and product."]),
+  make("ea05","Algebra","Function composition · nested transformations",
+    "Let f(x)=2x²−3 and g(x)=x+4. What is f(g(−2))−g(f(−2))?",
+    "−29",["−13","29","−5"],
+    ["First, g(−2)=2, so f(g(−2))=f(2)=5.","Next, f(−2)=5, so g(f(−2))=g(5)=9.","The requested difference is 5−9=−4."],
+    ["f(x)=2*x^2-3","g(x)=x+4","f(g(-2))-g(f(-2))"],
+    ["Evaluate the inner function first in each composition.","Keep the order of composition; f(g(x)) and g(f(x)) are generally different."]),
+  make("ea06","Algebra","Exponential equations · substitution",
+    "If 3^(2x)−10·3^x+9=0, what is the sum of the real solutions?",
+    "2",["1","3","4"],
+    ["Let t=3^x, where t>0. Then t²−10t+9=0.","Factor: (t−1)(t−9)=0, so t=1 or t=9.","Thus x=0 or x=2, and the sum is 2."],
+    ["t=3^x","t^2-10*t+9=0","x=log(1)/log(3)","x=log(9)/log(3)"],
+    ["Substitute t=3^x to obtain a quadratic.","Discard nonpositive t-roots if any appear.","Convert each positive t-root back to x."]),
+  make("ea07","Algebra","Rational equations · domain restrictions",
+    "For x≠2, solve x/(x−2)=3/(x−2)+2. What is x?",
+    "5",["−1","2","3"],
+    ["The restriction is x≠2.","Multiply both sides by x−2: x=3+2(x−2).","Simplify x=2x−1, giving x=1."]),
+  make("ea08","Algebra","Linear models · rate of change and intercept",
+    "A linear function f satisfies f(a)=17 and f(a+4)=−3. What is f(a+10)−f(a−2)?",
+    "−60",["−30","−50","60"],
+    ["The slope is (−3−17)/4=−5.","The two inputs a+10 and a−2 differ by 12.","For a linear function, the output difference is slope × input difference = −5(12)=−60."],
+    ["m=(-3-17)/4","difference=m*((a+10)-(a-2))"],
+    ["Find the constant rate of change from the two function values.","Multiply it by the difference between the requested inputs."]),
+  make("ea09","Algebra","Polynomial remainder theorem · nested conditions",
+    "A polynomial p satisfies p(x)=(x−4)(x+2)+7. What is p(4)+p(−2)?",
+    "14",["7","−2","0"],
+    ["At x=4, the product (x−4)(x+2) is zero, so p(4)=7.","At x=−2, that same product is zero, so p(−2)=7.","The sum is 14."],
+    ["p(x)=(x-4)*(x+2)+7","p(4)+p(-2)"],
+    ["Substitute each input directly.","Notice each input makes one factor zero."]),
+  make("ea10","Algebra","Inequalities · parameter intervals",
+    "For how many integer values of n is the inequality −3 < (2n−1)/5 ≤ 4 true?",
+    "17",["16","18","15"],
+    ["Multiply by 5: −15 < 2n−1 ≤ 20.","Add 1: −14 < 2n ≤ 21.","Divide by 2: −7 < n ≤ 10.5.","The integers are −6 through 10, giving 17 values."]),
+  make("ea11","Algebra","Quadratic functions · vertex and transformed values",
+    "The function f(x)=a(x−3)²−8 has f(1)=0. What is f(7)?",
+    "24",["16","32","−8"],
+    ["Use f(1)=0: 4a−8=0, so a=2.","Then f(7)=2(7−3)²−8=2(16)−8=24."]),
+  make("ea12","Algebra","Systems · elimination with parameter",
+    "The system 3x+2y=19 and 5x−2y=13 has solution (x,y). What is x²−y²?",
+    "−5",["5","25","−13"],
+    ["Add the equations to eliminate y: 8x=32, so x=4.","Substitute: 12+2y=19, so y=7/2.","Then x²−y²=16−49/4=15/4."]),
+  make("ea13","Algebra","Equivalent expressions · completing the square",
+    "For what value of c is x²+10x+c a perfect-square trinomial?",
+    "25",["10","20","100"],
+    ["A perfect square with x² and 10x must be (x+5)².","Expanding gives x²+10x+25.","Therefore c=25."]),
+  make("ea14","Algebra","Function inverses · domain and range",
+    "A one-to-one function is f(x)=5−2x. What is f⁻¹(−7)?",
+    "6",["−6","1","−1"],
+    ["To find f⁻¹(−7), solve f(x)=−7.","5−2x=−7 gives −2x=−12 and x=6.","Therefore f⁻¹(−7)=6."]),
+  make("ea15","Algebra","Nonlinear equations · factorization and constraints",
+    "If x and y are positive and x+y=11 and x²+y²=65, what is xy?",
+    "28",["26","32","46"],
+    ["Use (x+y)²=x²+y²+2xy.","121=65+2xy, so 2xy=56.","Thus xy=28."]),
+  make("ea16","Algebra","Radical equations · checking extraneous solutions",
+    "What is the solution to √(3x+4)=x?",
+    "4",["−1","1","−4"],
+    ["The right side requires x≥0.","Squaring gives 3x+4=x², or (x−4)(x+1)=0.","The candidates are 4 and −1, but only 4 satisfies x≥0 and the original equation."]),
+  make("ea17","Algebra","Exponential growth · comparing equivalent forms",
+    "A quantity is multiplied by 1.2 each hour. By what factor has it changed after 5 hours?",
+    "2.48832",["2.4","1.2⁵−1","6"],
+    ["Repeated multiplication gives a factor of 1.2⁵.","Evaluating gives 2.48832.","The total increase is 148.832%, but the question asks for the final multiplicative factor."]),
+  make("ea18","Algebra","Linear inequalities · compound constraints",
+    "How many integers satisfy 2(3x−5)≤4x+7 and 5x−1>2x+11?",
+    "5",["4","6","7"],
+    ["The first inequality gives 6x−10≤4x+7, so x≤17/2.","The second gives 3x>12, so x>4.","The integers are 5, 6, 7, and 8: there are 4." ]),
+  make("ea19","Algebra","Polynomial identities · coefficient comparison",
+    "If (x+2)(x²+ax+b)=x³+5x²+8x+4 for all x, what is a+b?",
+    "6",["5","7","8"],
+    ["Expand the left side: x³+(a+2)x²+(b+2a)x+2b.","Compare coefficients: a+2=5, so a=3; 2b=4, so b=2.","Thus a+b=5." ]),
+  make("ea20","Algebra","Function transformations · horizontal shifts",
+    "If f(x)=x²−6x+11, what is the minimum value of f(x+2)?",
+    "−1",["−2","1","3"],
+    ["Complete the square: f(x)=(x−3)²+2.","Then f(x+2)=(x−1)²+2.","Its minimum is 2." ]),
+  make("ea21","Algebra","Rational expressions · simplifying under restrictions",
+    "For x≠−3, simplify [(x²−9)/(x+3)]−(x−1).",
+    "2",["−2","x+2","2x−2"],
+    ["Factor x²−9=(x−3)(x+3).","For x≠−3, the fraction simplifies to x−3.","Subtract x−1: (x−3)−(x−1)=−2." ]),
+  make("ea22","Algebra","Systems · intersection and target expression",
+    "The lines y=4x−9 and y=−2x+15 intersect at (x,y). What is 3x+y?",
+    "15",["12","18","21"],
+    ["Set the expressions equal: 4x−9=−2x+15.","Then 6x=24, so x=4; substituting gives y=7.","Thus 3x+y=12+7=19." ]),
+  make("ea23","Algebra","Quadratic roots · reciprocal relationships",
+    "If r and s are the roots of 2x²−5x+1=0, what is 1/r+1/s?",
+    "5",["2","1/2","10"],
+    ["By Vieta, r+s=5/2 and rs=1/2.","Then 1/r+1/s=(r+s)/(rs).","The value is (5/2)/(1/2)=5." ]),
+  make("ea24","Algebra","Absolute value inequalities · interval length",
+    "What is the length of the solution interval to |3x−6|<12?",
+    "8",["4","6","12"],
+    ["Rewrite as −12<3x−6<12.","Add 6 and divide by 3: −2<x<6.","The interval length is 6−(−2)=8." ]),
+  make("ea25","Algebra","Nonlinear systems · substitution",
+    "If y=x²−5 and y=3x+3, what is the sum of the x-coordinates of the intersection points?",
+    "3",["−3","5","8"],
+    ["Set the equations equal: x²−5=3x+3.","Rearrange to x²−3x−8=0.","By Vieta, the sum of the roots is 3."])
+];
 const advanced: ExtremeQuestion[] = Array.from({ length: 25 }, (_, index) => {
   const family = Math.floor(index / 5);
   const n = index % 5 + 1;
