@@ -1,9 +1,10 @@
 import { longVideoQuestions } from "./long-video-bank";
 import { desmosTechniqueQuestions } from "./desmos-technique-bank";
 import { frameworkPracticeQuestions } from "./framework-practice-bank";
-export type DomainId = "algebra" | "advanced" | "problem-solving" | "geometry";
+import { extremeQuestions } from "./extreme-questions";
+export type DomainId = "algebra" | "advanced" | "problem-solving" | "geometry" | "extreme";
 
-export type Difficulty = "easy" | "medium" | "hard";
+export type Difficulty = "easy" | "medium" | "hard" | "extreme";
 
 export type Choice = {
   id: "A" | "B" | "C" | "D";
@@ -18,8 +19,11 @@ export type Question = {
   stem: string;
   lines?: string[];
   choices: Choice[];
-  answer: Choice["id"];
+  answer: string;
+  answerText?: string;
+  responseType?: "choice" | "numeric";
   desmos: string[];
+  desmosExpressions?: string[];
   why: string;
 };
 
@@ -54,6 +58,12 @@ export const domains: Domain[] = [
     title: "Geometry",
     blurb: "Circles, distance, midpoint, slope, and area on the plane.",
     focus: "Plot points, then use distance and midpoint.",
+  },
+  {
+    id: "extreme",
+    title: "Extreme Questions",
+    blurb: "100 high-difficulty SAT Math challenges from Omar’s source collection.",
+    focus: "Work through a mixed-domain set with detailed reasoning and Desmos walkthroughs.",
   },
 ];
 
@@ -762,6 +772,7 @@ export const questions: Question[] = [
   ...longVideoQuestions,
   ...desmosTechniqueQuestions,
   ...frameworkPracticeQuestions,
+  ...extremeQuestions,
 ];
 
 export function domainById(id: string): Domain | undefined {

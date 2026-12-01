@@ -29,7 +29,7 @@ function loadDesmosApi(apiKey: string): Promise<void> {
   if (window.Desmos) return Promise.resolve();
   if (apiScriptPromise) return apiScriptPromise;
 
-  apiScriptPromise = new Promise((resolve, reject) => {
+  const pending = new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
     script.src =
       "https://www.desmos.com/api/v1.12/calculator.js?apiKey=" + encodeURIComponent(apiKey);
@@ -46,7 +46,8 @@ function loadDesmosApi(apiKey: string): Promise<void> {
     throw error;
   });
 
-  return apiScriptPromise;
+  apiScriptPromise = pending;
+  return pending;
 }
 
 type Props = {

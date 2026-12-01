@@ -12,6 +12,23 @@ import { playAnswerSound } from "@/lib/answer-sounds";
 
 export const Route = createFileRoute("/q/$id")({ component: Problem });
 
+function numericAnswerMatches(input: string, answer: string): boolean {
+  const parse = (value: string): number | null => {
+    const normalized = value.trim().replace(/[−–]/g, "-").replace(/,/g, "");
+    const fraction = /^([+-]?\d+)\s*\/\s*([+-]?\d+)$/.exec(normalized);
+    if (fraction) {
+      const denominator = Number(fraction[2]);
+      return denominator === 0 ? null : Number(fraction[1]) / denominator;
+    }
+    const number = Number(normalized);
+    return normalized && Number.isFinite(number) ? number : null;
+  };
+  const actual = parse(input);
+  const expected = parse(answer);
+  return actual !== null && expected !== null
+    && Math.abs(actual - expected) <= 1e-8 * Math.max(1, Math.abs(expected));
+}
+
 function Problem() {
   const { id } = Route.useParams();
   const question = questionById(id);
@@ -38,7 +55,7 @@ function Problem() {
   const tries = attempt ? (attempt.tries ?? 1) : 0;
   const retryAvailable = Boolean(attempt && !attempt.correct && tries < 2);
   const locked = Boolean(attempt) && !retryAvailable;
-  const showFinalAnswer = Boolean(attempt && (attempt.correct || tries >= 2));
+  const showFinalAnswer = Boolean(attempt || revealDesmos);
 
   useEffect(() => {
     if (!question || !hydrated) return;
@@ -67,9 +84,17 @@ function Problem() {
   const index = siblings.findIndex((item) => item.id === question.id);
   const prev = index > 0 ? siblings[index - 1] : undefined;
   const next = index < siblings.length - 1 ? siblings[index + 1] : undefined;
+  const correctChoice = question.choices.find((choice) => choice.id === question.answer);
+  const correctAnswerText = question.responseType === "numeric"
+    ? question.answerText ?? question.answer
+    : correctChoice ? `${correctChoice.id}. ${correctChoice.text}` : question.answer;
+  const desmosExpressions = question.desmosExpressions?.length
+    ? question.desmosExpressions
+    : getDesmosSolution(question.id);
 
   async function submit() {
-    if (!picked || !question || locked) return;
+    if (!picked?.trim() || !question || locked) return;
+    const submitted = picked.trim();
     const learner = getLearnerIdentity();
     if (!learner) {
       setTrackingMessage("Please return to the main page and join practice with your name before answering.");
@@ -77,11 +102,13 @@ function Problem() {
     }
 
     const clockWasRunning = activeQuestion?.id === question.id && activeQuestion.startedAt !== null;
-    const isCorrect = picked === question.answer;
+    const isCorrect = question.responseType === "numeric"
+      ? numericAnswerMatches(submitted, question.answer)
+      : submitted === question.answer;
     if (soundEnabled) playAnswerSound(isCorrect);
     const attemptNumber = tries + 1;
     stopQuestion(question.id);
-    record(question.id, picked, isCorrect);
+    record(question.id, submitted, isCorrect);
 
     if (isCorrect || attemptNumber >= 2) {
       markQuestionCompleted(question.id);
@@ -98,7 +125,7 @@ function Problem() {
           sessionId: learner.sessionId,
           name: learner.name,
           questionId: question.id,
-          choice: picked,
+          choice: submitted,
           correct: isCorrect,
           attemptNumber,
         }),
@@ -121,7 +148,9 @@ function Problem() {
   }
 
   function reopenQuestion() {
+    if (!question) return;
     clearAttempt(question.id);
+    setRevealDesmos(false);
     startQuestion(question.id, question.domain);
   }
 
@@ -153,7 +182,7 @@ function Problem() {
             </div>
 
             <div className="space-y-3">
-              <h1 className="text-xl font-semibold leading-relaxed text-ink sm:text-2xl">{question.stem}</h1>
+                <h1 className="whitespace-pre-line text-xl font-semibold leading-relaxed text-ink sm:text-2xl">{question.stem}</h1>
               {question.lines ? (
                 <div className="space-y-1 rounded-xl border border-line bg-papyrus/80 px-4 py-4 font-display text-lg leading-relaxed text-ink">
                   {question.lines.map((line) => <p key={line}>{line}</p>)}
@@ -161,8 +190,24 @@ function Problem() {
               ) : null}
             </div>
 
-            <div className="space-y-3" role="radiogroup" aria-label="Answer choices">
-              {question.choices.map((choice) => {
+            {question.responseType === "numeric" ? (
+              <label className="block space-y-2 text-sm font-bold text-ink">
+                Numeric answer
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  aria-label="Enter a numeric answer"
+                  value={picked ?? ""}
+                  onChange={(event) => setPicked(event.target.value)}
+                  disabled={locked}
+                  placeholder="Enter a number or fraction"
+                  className="min-h-14 w-full rounded-xl border border-line bg-white/75 px-4 text-lg font-medium text-ink outline-none transition focus:border-lapis focus:ring-2 focus:ring-lapis/15 disabled:opacity-60"
+                />
+              </label>
+            ) : (
+              <div className="space-y-3" role="radiogroup" aria-label="Answer choices">
+                {question.choices.map((choice) => {
                 const selected = picked === choice.id;
                 const correctChoice = showFinalAnswer && choice.id === question.answer;
                 const wrongPick = Boolean(attempt && !attempt.correct && choice.id === attempt.choice);
@@ -192,8 +237,9 @@ function Problem() {
                     {wrongPick ? <><span className="ml-auto text-xs font-bold">Your answer</span><X className="size-4 shrink-0" aria-hidden="true" /></> : null}
                   </button>
                 );
-              })}
-            </div>
+                })}
+              </div>
+            )}
 
             <div className="flex flex-wrap gap-2 border-t border-[#c8b58f] pt-5">
               {!locked ? (
@@ -232,15 +278,17 @@ function Problem() {
                 {soundEnabled ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
                 Sound {soundEnabled ? "on" : "off"}
               </button>
-              <button
-                type="button"
-                aria-expanded={revealDesmos}
-                disabled={!attempt}
-                className="inline-flex min-h-12 items-center rounded-full border border-line bg-white/60 px-4 text-sm font-bold text-ink transition-colors enabled:hover:border-lapis enabled:hover:text-lapis disabled:cursor-not-allowed disabled:opacity-40"
-                onClick={() => setRevealDesmos((current) => !current)}
-              >
-                {revealDesmos ? "Hide Desmos solution" : "Reveal Desmos solution"}
-              </button>
+              {!attempt ? (
+                <button
+                  type="button"
+                  aria-expanded={revealDesmos}
+                  disabled={revealDesmos}
+                  className="inline-flex min-h-12 items-center rounded-full border border-line bg-white/60 px-4 text-sm font-bold text-ink transition-colors enabled:hover:border-lapis enabled:hover:text-lapis disabled:cursor-default disabled:opacity-65"
+                  onClick={() => setRevealDesmos(true)}
+                >
+                  {revealDesmos ? "Solution revealed" : "Reveal Desmos solution"}
+                </button>
+              ) : null}
               {prev ? (
                 <Link to="/q/$id" params={{ id: prev.id }} className="inline-flex min-h-12 items-center gap-1 rounded-full border border-line bg-white/60 px-4 text-sm font-bold text-ink transition-colors hover:border-gold hover:text-lapis">
                   <ChevronLeft className="size-4" aria-hidden="true" /> Previous
@@ -255,9 +303,9 @@ function Problem() {
 
             {trackingMessage ? <p className="text-xs leading-relaxed text-muted" role="status">{trackingMessage}</p> : null}
 
-            {attempt ? (
+            {attempt || revealDesmos ? (
               <div className="space-y-4 border-t border-line pt-4">
-                <div className={attempt.correct
+                {attempt ? <div className={attempt.correct
                   ? "rounded-xl border border-success-border bg-success-bg px-4 py-3"
                   : "rounded-xl border border-danger-border bg-danger-bg px-4 py-3"}
                 >
@@ -265,36 +313,35 @@ function Problem() {
                     {attempt.correct
                       ? "Correct — well done."
                       : retryAvailable
-                        ? "Not quite. You have one more chance — try a different answer."
+                        ? "Not quite. You have one more chance — review the solution, then try again."
                         : "Not quite. Review the correct answer and solution below."}
                   </p>
-                  {showFinalAnswer ? (
-                    <p className={attempt.correct ? "mt-1 text-sm leading-relaxed text-success-ink" : "mt-1 text-sm leading-relaxed text-danger-ink"}>{question.why}</p>
-                  ) : null}
+                </div> : <p className="rounded-xl border border-gold/30 bg-papyrus px-4 py-3 text-sm font-semibold text-lapis">Full solution revealed.</p>}
+                <div className="space-y-2 rounded-xl border border-line bg-white/70 px-4 py-4">
+                  <p className="text-sm font-extrabold text-ink">Correct answer: <span className="font-semibold">{correctAnswerText}</span></p>
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-muted">{question.why}</p>
                 </div>
-                {revealDesmos ? (
-                  <div className="space-y-3 rounded-xl border border-line bg-papyrus/80 p-4">
-                    <p className="eyebrow text-lapis">Desmos walkthrough</p>
-                    <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink">
-                      {question.desmos.map((step) => <li key={step}>{step}</li>)}
-                    </ol>
-                    <div className="border-t border-line pt-3">
-                      <p className="mb-2 text-xs font-bold uppercase tracking-widest text-muted">Expressions for the calculator</p>
-                      {getDesmosSolution(question.id).length ? (
-                        <ol className="list-decimal space-y-2 pl-5">
-                          {getDesmosSolution(question.id).map((expression, expressionIndex) => (
-                            <li key={expressionIndex}><code className="break-all rounded-md bg-white/80 px-2 py-1 text-sm text-ink">{expression}</code></li>
-                          ))}
-                        </ol>
-                      ) : (
-                        <p className="text-sm text-muted">This is a reasoning question; a graphing expression is not needed.</p>
-                      )}
-                    </div>
+                <div className="space-y-3 rounded-xl border border-line bg-papyrus/80 p-4">
+                  <p className="eyebrow text-lapis">Desmos walkthrough</p>
+                  <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink">
+                    {question.desmos.map((step) => <li key={step}>{step}</li>)}
+                  </ol>
+                  <div className="border-t border-line pt-3">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-muted">Expressions for the calculator</p>
+                    {desmosExpressions.length ? (
+                      <ol className="list-decimal space-y-2 pl-5">
+                        {desmosExpressions.map((expression, expressionIndex) => (
+                          <li key={expressionIndex}><code className="break-all rounded-md bg-white/80 px-2 py-1 text-sm text-ink">{expression}</code></li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <p className="text-sm text-muted">This is a reasoning question; a graphing expression is not needed.</p>
+                    )}
                   </div>
-                ) : null}
+                </div>
               </div>
             ) : (
-              <p className="text-sm leading-relaxed text-muted">Choose an answer and check it. You get one second chance, and the Desmos walkthrough unlocks after your first attempt.</p>
+              <p className="text-sm leading-relaxed text-muted">Choose an answer and check it to see the worked explanation and Desmos steps, or reveal the full solution now.</p>
             )}
           </article>
         </Reveal>
@@ -303,8 +350,8 @@ function Problem() {
       <Reveal delay={120} className="min-w-0 xl:sticky xl:top-28">
         <DesmosPane
           questionId={question.id}
-          solutionExpressions={attempt && revealDesmos ? getDesmosSolution(question.id) : undefined}
-          solutionSteps={attempt && revealDesmos ? question.desmos : undefined}
+          solutionExpressions={showFinalAnswer ? desmosExpressions : undefined}
+          solutionSteps={showFinalAnswer ? question.desmos : undefined}
         />
       </Reveal>
     </div>

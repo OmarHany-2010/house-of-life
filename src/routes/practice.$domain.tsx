@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Clock3, RotateCcw, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/reveal";
@@ -13,6 +13,7 @@ const filters: { id: "all" | Difficulty; label: string }[] = [
   { id: "easy", label: "Foundation" },
   { id: "medium", label: "Developing" },
   { id: "hard", label: "Challenge" },
+  { id: "extreme", label: "Extreme" },
 ];
 
 function Hall() {
@@ -24,6 +25,8 @@ function Hall() {
   const completedQuestions = useDesk((state) => state.completedQuestions);
   const resetQuiz = useDesk((state) => state.resetQuiz);
   const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
+
+  useEffect(() => setFilter("all"), [domainId]);
 
   if (!domain) {
     return (
@@ -37,6 +40,9 @@ function Hall() {
   const allQuestions = questionsIn(domain.id);
   const questionIds = allQuestions.map((question) => question.id);
   const set = allQuestions.filter((question) => filter === "all" || question.difficulty === filter);
+  const visibleFilters = domain.id === "extreme"
+    ? filters.filter((item) => item.id === "all")
+    : filters.filter((item) => item.id !== "extreme");
   const completedCount = questionIds.filter((id) => completedQuestions.includes(id)).length;
   const attemptedCount = questionIds.filter((id) => Boolean(attempts[id])).length;
   const totalTime = quizTimes[domain.id] ?? 0;
@@ -45,6 +51,7 @@ function Hall() {
     || questionIds.some((id) => (questionTimes[id] ?? 0) > 0);
 
   function restartHall() {
+    if (!domain) return;
     if (!window.confirm(`Restart ${domain.title}? This clears the saved answers and question times for this hall only.`)) return;
     resetQuiz(domain.id, questionIds);
   }
@@ -113,7 +120,7 @@ function Hall() {
             <h2 className="mt-1 font-display text-2xl font-semibold text-ink">Choose a challenge</h2>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter questions by difficulty">
-            {filters.map((item) => {
+            {visibleFilters.map((item) => {
               const on = filter === item.id;
               return (
                 <button
@@ -159,7 +166,7 @@ function Hall() {
                   </span>
                 </div>
                 <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[.18em] text-[#98743e]">{question.skill} · {question.difficulty}</p>
-                <p className="mt-2 flex-1 text-base font-semibold leading-relaxed text-[#172f3d]">{question.stem}</p>
+                <p className="mt-2 flex-1 whitespace-pre-line text-base font-semibold leading-relaxed text-[#172f3d]">{question.stem}</p>
                 <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#d8c8a8]/70 pt-3">
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted">
                     {elapsed > 0 ? <><Clock3 className="size-3.5" aria-hidden="true" /> {formatElapsed(elapsed)} spent</> : "Open question"}

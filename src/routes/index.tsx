@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getLearnerIdentity, saveLearnerName, type LearnerIdentity } from "@/lib/learner";
-import { ArrowDownRight, ArrowRight, ChartColumn, Compass, Landmark, LockKeyhole, Sigma, Spline, Sparkles, Trophy } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ChartColumn, Compass, Flame, Landmark, LockKeyhole, Sigma, Spline, Sparkles, Trophy } from "lucide-react";
 import { domains, questions, questionsIn } from "@/data/questions";
 import { Reveal } from "@/components/reveal";
 import { useDesk } from "@/lib/desk";
@@ -13,6 +13,7 @@ const icons = {
   advanced: Spline,
   "problem-solving": ChartColumn,
   geometry: Compass,
+  extreme: Flame,
 } as const;
 
 const hallNumbers: Record<string, string> = {
@@ -20,6 +21,7 @@ const hallNumbers: Record<string, string> = {
   advanced: "02",
   "problem-solving": "03",
   geometry: "04",
+  extreme: "05",
 };
 
 function Home() {
@@ -212,7 +214,7 @@ function Home() {
               </h1>
               <div className="gold-rule" />
               <p className="max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
-                Your place to master SAT Math. Enter four halls of carefully structured practice, sharpen your Desmos instincts, and measure every step of your progress.
+                Your place to master SAT Math. Enter five halls of carefully structured practice, sharpen your Desmos instincts, and measure every step of your progress.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 pt-1">
@@ -257,7 +259,7 @@ function Home() {
           </div>
           <div className="home-stat">
             <p className="eyebrow">The curriculum</p>
-            <p className="mt-2 font-display text-3xl tabular-nums text-ink sm:text-4xl">04</p>
+            <p className="mt-2 font-display text-3xl tabular-nums text-ink sm:text-4xl">05</p>
             <p className="mt-1 text-sm text-muted">Dedicated halls</p>
           </div>
           <div className="home-stat">
@@ -320,13 +322,13 @@ function Home() {
         <section className="space-y-3">
           <p className="eyebrow">Choose your discipline</p>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="section-heading text-3xl sm:text-4xl">Four halls. One goal.</h2>
+            <h2 className="section-heading text-3xl sm:text-4xl">Five halls. One goal.</h2>
             <p className="max-w-md text-sm leading-relaxed text-muted">Each hall has its own question sequence, progress record, and practice timer. Start anywhere and return whenever you like.</p>
           </div>
         </section>
       </Reveal>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {domains.map((domain, index) => {
           const Icon = icons[domain.id];
           const set = questionsIn(domain.id);
