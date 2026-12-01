@@ -265,7 +265,6 @@ function ExtremeChallenge() {
                     >
                       {showSolution ? "Hide worked solution" : "Reveal step-by-step"}
                     </button>
-          </button>
                   </>
                 ) : null}
               </div>
