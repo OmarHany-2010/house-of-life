@@ -283,7 +283,7 @@ function Home() {
             <div>
               <p className="eyebrow">For your hardest practice</p>
               <h2 className="mt-1 font-display text-2xl text-ink">Extreme Challenge: {extremeQuestions.length} questions</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">25 questions per SAT Math domain, detailed worked solutions, and a dedicated Desmos walkthrough for every challenge.</p>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">One continuous collection of 100 questions spanning all SAT Math domains, with detailed worked solutions and Desmos walkthroughs.</p>
             </div>
           </div>
           <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#102633] px-5 text-sm font-bold text-white transition-colors group-hover:bg-[#1f526d]">
@@ -391,7 +391,7 @@ function Home() {
               <span className="hall-index">{extremeQuestions.length}</span>
             </div>
             <h3 className="mt-6 font-display text-xl font-semibold leading-snug text-[#142633]">Extreme {extremeQuestions.length}</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">Your original question set: 25 questions in each of the four SAT Math domains, with detailed solutions and Desmos walkthroughs.</p>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">One mixed 100-question challenge spanning all SAT Math domains, with detailed solutions and Desmos walkthroughs.</p>
             <div className="mt-6 border-t border-[#d8c8a8] pt-4">
               <div className="mb-3 flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold uppercase tracking-[.15em] text-[#8d6b35]">Challenge collection</span>
