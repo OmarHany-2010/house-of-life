@@ -1,23 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Flame, RotateCcw, X } from "lucide-react";
 import { DesmosPane } from "@/components/desmos-pane";
 import { Reveal } from "@/components/reveal";
-import { extremeQuestions, type ExtremeCategory, type ExtremeQuestion } from "@/data/extreme";
+import { extremeQuestions, type ExtremeQuestion } from "@/data/extreme";
 
 export const Route = createFileRoute("/extreme")({ component: ExtremeChallenge });
 
 type AnswerRecord = { choice: string; correct: boolean };
-type FilterCategory = "All 100" | ExtremeCategory;
 const STORAGE_KEY = "mastering-sat-extreme-progress-v1";
-
-const filters: FilterCategory[] = [
-  "All 100",
-  "Algebra",
-  "Advanced Math",
-  "Problem Solving & Data Analysis",
-  "Geometry & Trigonometry",
-];
 
 function readSavedAnswers(): Record<string, AnswerRecord> {
   try {
@@ -31,23 +22,15 @@ function readSavedAnswers(): Record<string, AnswerRecord> {
 }
 
 function ExtremeChallenge() {
-  const [filter, setFilter] = useState<FilterCategory>("All 100");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, AnswerRecord>>(readSavedAnswers);
   const [draftChoice, setDraftChoice] = useState<string | null>(null);
   const [showSolution, setShowSolution] = useState(false);
 
-  const filteredQuestions = useMemo(
-    () => filter === "All 100"
-      ? extremeQuestions
-      : extremeQuestions.filter((question) => question.category === filter),
-    [filter],
-  );
-  const active: ExtremeQuestion = filteredQuestions[currentIndex] ?? filteredQuestions[0];
+  const active: ExtremeQuestion = extremeQuestions[currentIndex] ?? extremeQuestions[0];
   const record = active ? answers[active.id] : undefined;
   const answeredCount = extremeQuestions.filter((question) => answers[question.id]).length;
   const correctCount = extremeQuestions.filter((question) => answers[question.id]?.correct).length;
-  const filterCompleted = filteredQuestions.filter((question) => answers[question.id]).length;
 
   useEffect(() => {
     try {
@@ -61,11 +44,6 @@ function ExtremeChallenge() {
     setDraftChoice(record?.choice ?? null);
     setShowSolution(Boolean(record));
   }, [active?.id, record?.choice, record?.correct]);
-
-  function changeFilter(next: FilterCategory) {
-    setFilter(next);
-    setCurrentIndex(0);
-  }
 
   function submitAnswer() {
     if (!active || !draftChoice || record) return;
@@ -93,7 +71,7 @@ function ExtremeChallenge() {
   }
 
   function goToQuestion(nextIndex: number) {
-    setCurrentIndex(Math.max(0, Math.min(filteredQuestions.length - 1, nextIndex)));
+    setCurrentIndex(Math.max(0, Math.min(extremeQuestions.length - 1, nextIndex)));
   }
 
   if (!active) {
@@ -152,8 +130,8 @@ function ExtremeChallenge() {
         <section className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="eyebrow">Choose your domain</p>
-              <h2 className="mt-1 font-display text-2xl text-ink">Challenge archive</h2>
+              <p className="eyebrow">One continuous question set</p>
+              <h2 className="mt-1 font-display text-2xl text-ink">All domains · one challenge</h2>
             </div>
             <button
               type="button"
@@ -164,30 +142,9 @@ function ExtremeChallenge() {
               <RotateCcw className="size-4" aria-hidden="true" /> Reset challenge
             </button>
           </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter extreme questions by domain">
-            {filters.map((item) => {
-              const selected = filter === item;
-              const count = item === "All 100"
-                ? extremeQuestions.length
-                : extremeQuestions.filter((question) => question.category === item).length;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => changeFilter(item)}
-                  className={selected
-                    ? "inline-flex min-h-10 items-center rounded-full bg-[#163a4f] px-4 text-xs font-extrabold uppercase tracking-wider text-[#f3d9a9] shadow-sm"
-                    : "inline-flex min-h-10 items-center rounded-full border border-[#a88a57]/30 bg-[#fff9ed]/60 px-4 text-xs font-bold uppercase tracking-wider text-[#52615f] transition-colors hover:border-[#b88b43] hover:text-ink"}
-                >
-                  {item} <span className="ml-2 opacity-60">{count}</span>
-                </button>
-              );
-            })}
-          </div>
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
-            <span>{filterCompleted} of {filteredQuestions.length} in this section answered</span>
-            <span className="font-semibold text-ink">Question {currentNumber} of {filteredQuestions.length}</span>
+            <span>{answeredCount} of {extremeQuestions.length} answered</span>
+            <span className="font-semibold text-ink">Question {currentNumber} of {extremeQuestions.length}</span>
           </div>
         </section>
       </Reveal>
@@ -350,7 +307,7 @@ function ExtremeChallenge() {
               <button
                 type="button"
                 onClick={() => goToQuestion(currentIndex + 1)}
-                disabled={currentIndex === filteredQuestions.length - 1}
+                disabled={currentIndex === extremeQuestions.length - 1}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-bold text-white hover:bg-lapis disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next question <ArrowRight className="size-4" aria-hidden="true" />
