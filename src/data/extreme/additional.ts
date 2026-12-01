@@ -16,8 +16,8 @@ function make(
   answerText: string,
   distractors: string[],
   solution: string[],
-  expressions: string[],
-  desmosSteps: string[],
+  expressions: string[] = [],
+  desmosSteps: string[] = [],
 ): ExtremeQuestion {
   const raw = [answerText, ...distractors];
   if (new Set(raw).size !== 4) throw new Error("Duplicate choices in " + id);
@@ -69,7 +69,7 @@ const algebra: ExtremeQuestion[] = [
     ["Use the identity (x+y)²=x²+2xy+y².","Substitute the given sum and product."]),
   make("ea05","Algebra","Function composition · nested transformations",
     "Let f(x)=2x²−3 and g(x)=x+4. What is f(g(−2))−g(f(−2))?",
-    "−29",["−13","29","−5"],
+    "−4",["−13","29","−5"],
     ["First, g(−2)=2, so f(g(−2))=f(2)=5.","Next, f(−2)=5, so g(f(−2))=g(5)=9.","The requested difference is 5−9=−4."],
     ["f(x)=2*x^2-3","g(x)=x+4","f(g(-2))-g(f(-2))"],
     ["Evaluate the inner function first in each composition.","Keep the order of composition; f(g(x)) and g(f(x)) are generally different."]),
