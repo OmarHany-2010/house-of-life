@@ -29,14 +29,12 @@ function Home() {
   const [learnerName, setLearnerName] = useState("");
   const [joinStatus, setJoinStatus] = useState("");
   const [identityReady, setIdentityReady] = useState(false);
-  const [leaderboardOptIn, setLeaderboardOptIn] = useState(false);
   const [leaderboardEntries, setLeaderboardEntries] = useState<{ name: string; correctAnswers: number }[]>([]);
   const [leaderboardState, setLeaderboardState] = useState<"loading" | "ready" | "unavailable">("loading");
 
   useEffect(() => {
     const savedIdentity = getLearnerIdentity();
     setLearner(savedIdentity);
-    setLeaderboardOptIn(savedIdentity?.leaderboardOptIn ?? false);
     setIdentityReady(true);
   }, []);
 
@@ -72,7 +70,7 @@ function Home() {
     event.preventDefault();
     const cleaned = learnerName.trim().replace(/\s+/g, " ");
     if (cleaned.length < 2 || cleaned.length > 60) return;
-    const identity = saveLearnerName(cleaned, leaderboardOptIn);
+    const identity = saveLearnerName(cleaned);
     setLearner(identity);
     setJoinStatus("Registering your check-in…");
     try {
@@ -83,37 +81,11 @@ function Home() {
       });
       const result = await response.json() as { leaderboardReady?: boolean };
       if (!response.ok) throw new Error("Check-in failed");
-      setJoinStatus(leaderboardOptIn && result.leaderboardReady !== true
-        ? "You are checked in, but the leaderboard database setup is still required before your opt-in can be saved."
-        : "You are checked in. Your leaderboard preference has been saved.");
+      setJoinStatus(result.leaderboardReady === true
+        ? "You are checked in."
+        : "Your check-in is saved, but the public leaderboard is not available yet.");
     } catch {
       setJoinStatus("Your name is saved on this device, but check-in could not reach the host. Try refreshing.");
-    }
-  }
-
-  async function updateLeaderboardPreference(nextValue: boolean) {
-    if (!learner) return;
-    setJoinStatus("Updating your leaderboard preference…");
-    const updatedIdentity = { ...learner, leaderboardOptIn: nextValue };
-    try {
-      const response = await fetch("/api/join", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updatedIdentity),
-      });
-      const result = await response.json() as { leaderboardReady?: boolean };
-      if (!response.ok) throw new Error("Preference update failed.");
-      if (nextValue && result.leaderboardReady !== true) {
-        throw new Error("The leaderboard database setup is not complete yet.");
-      }
-      saveLearnerName(learner.name, nextValue);
-      setLearner(updatedIdentity);
-      setLeaderboardOptIn(nextValue);
-      setJoinStatus(nextValue
-        ? "You are included in the public leaderboard as your first name and last initial."
-        : "You are no longer included in the public leaderboard.");
-    } catch {
-      setJoinStatus("Could not update your leaderboard preference. Please try again.");
     }
   }
 
@@ -146,18 +118,9 @@ function Home() {
                   placeholder="Enter your name"
                 />
               </label>
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-papyrus/60 p-3 text-sm leading-relaxed text-muted">
-                <input
-                  type="checkbox"
-                  checked={leaderboardOptIn}
-                  onChange={(event) => setLeaderboardOptIn(event.target.checked)}
-                  className="mt-1 size-4 accent-[#173f59]"
-                />
-                <span>
-                  <strong className="text-ink">Include me in the public top five.</strong>
-                  Only my first name and last initial will be shown, and I can opt out later.
-                </span>
-              </label>
+              <p className="rounded-xl border border-[#bd914d]/30 bg-papyrus/60 p-3 text-sm leading-relaxed text-muted">
+                If you reach the public top five, your display name will appear there. Multi-word names show as your first name and last initial; a one-word name shows as entered. Use a nickname if you prefer, and do not enter private information.
+              </p>
               <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#102633] px-4 text-sm font-bold text-[#fff7e8] transition-colors hover:bg-[#1f526d]">
                 Begin practice <ArrowRight className="size-4" aria-hidden="true" />
               </button>
@@ -197,7 +160,7 @@ function Home() {
                 ? "Loading the leaderboard…"
                 : leaderboardState === "unavailable"
                   ? "The leaderboard is being set up. Please check back soon."
-                  : "No eligible learners yet. The top five will appear as learners opt in and answer questions correctly."}
+                  : "No learners have qualified yet. The top five will appear as learners answer questions correctly."}
             </p>
           )}
         </section>
@@ -288,15 +251,9 @@ function Home() {
               )}
               <p className="mt-2 text-xs text-muted">No email address or phone number is needed.</p>
               {learner ? (
-                <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted">
-                  <input
-                    type="checkbox"
-                    checked={leaderboardOptIn}
-                    onChange={(event) => void updateLeaderboardPreference(event.target.checked)}
-                    className="mt-1 size-4 accent-[#173f59]"
-                  />
-                  <span>Include me in the public top five as my first name and last initial.</span>
-                </label>
+                <p className="mt-3 text-xs leading-relaxed text-muted">
+                  If you reach the public top five, your display name will appear there. Multi-word names show as your first name and last initial; a one-word name shows as entered.
+                </p>
               ) : null}
               {joinStatus ? <p className="mt-2 text-xs text-muted" role="status">{joinStatus}</p> : null}
             </div>

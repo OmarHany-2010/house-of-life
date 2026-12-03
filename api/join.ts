@@ -9,41 +9,35 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const body = readBody(req);
     const sessionId = typeof body.sessionId === "string" ? body.sessionId : "";
     const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
-    const leaderboardOptIn = body.leaderboardOptIn === true;
     if (!uuidPattern.test(sessionId) || name.length < 2 || name.length > 60 || !/^[\p{L}\p{M} .'-]+$/u.test(name)) {
       return sendError(res, 400, "Please enter a valid display name.");
     }
     const path = "learners?on_conflict=session_id";
     const headers = { Prefer: "resolution=merge-duplicates,return=minimal" };
+    const learnerRecord = {
+      session_id: sessionId,
+      display_name: name,
+      last_seen: new Date().toISOString(),
+    };
     const response = await supabaseFetch(path, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        session_id: sessionId,
-        display_name: name,
-        leaderboard_opt_in: leaderboardOptIn,
-        last_seen: new Date().toISOString(),
-      }),
+      body: JSON.stringify(learnerRecord),
     });
 
-    if (response.ok) return res.status(200).json({ ok: true, leaderboardReady: true, leaderboardOptIn });
+    if (response.ok) return res.status(200).json({ ok: true, leaderboardReady: true });
 
-    // Keep normal learner check-in working if the one-time leaderboard migration
-    // has not been run yet. In that case the opt-in cannot be saved until setup.
+    // Keep learner check-in working if the one-time leaderboard database setup has not been applied yet.
     const fallback = await supabaseFetch(path, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        session_id: sessionId,
-        display_name: name,
-        last_seen: new Date().toISOString(),
-      }),
+      body: JSON.stringify(learnerRecord),
     });
     if (!fallback.ok) return sendError(res, 502, "Could not register this learner.");
     return res.status(200).json({
       ok: true,
       leaderboardReady: false,
-      message: "Learner check-in saved. The leaderboard database setup is still required.",
+      message: "Learner check-in saved. The public leaderboard database setup is still required.",
     });
   } catch {
     return sendError(res, 500, "Learner check-in is not configured correctly yet.");
