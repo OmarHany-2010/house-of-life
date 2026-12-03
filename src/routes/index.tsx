@@ -144,6 +144,23 @@ function Home() {
             </span>
           </div>
 
+          <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-[#bd914d]/40 bg-gradient-to-r from-[#102633] via-[#173f59] to-[#1f526d] p-5 text-[#fff8e9] shadow-md sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#dfbd82]">The race is on</p>
+              <h3 className="mt-1 font-display text-xl font-semibold sm:text-2xl">Get your seat in the Top 5!</h3>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-white/75">
+                Five places. One leaderboard. Solve different questions correctly, climb the ranks, and make your mark.
+              </p>
+            </div>
+            <Link
+              to="/practice/$domain"
+              params={{ domain: "algebra" }}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#d8b574] px-5 text-sm font-extrabold text-[#152c39] transition-all hover:-translate-y-0.5 hover:bg-[#efd39e]"
+            >
+              Start your climb <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+
           {leaderboardEntries.length > 0 ? (
             <ol className="mt-5 grid gap-2">
               {leaderboardEntries.map((entry, index) => (
