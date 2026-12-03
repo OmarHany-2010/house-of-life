@@ -203,13 +203,12 @@ function Home() {
                 Five places. One leaderboard. Solve different questions correctly, climb the ranks, and make your mark.
               </p>
             </div>
-            <Link
-              to="/practice/$domain"
-              params={{ domain: "algebra" }}
+            <a
+              href="#five-halls"
               className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#d8b574] px-5 text-sm font-extrabold text-[#152c39] transition-all hover:-translate-y-0.5 hover:bg-[#efd39e]"
             >
               Start your climb <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
+            </a>
           </div>
 
           {leaderboardEntries.length > 0 ? (
@@ -345,7 +344,7 @@ function Home() {
       </Reveal>
 
       <Reveal delay={130}>
-        <section className="space-y-3">
+        <section id="five-halls" className="scroll-mt-6 space-y-3">
           <p className="eyebrow">Choose your discipline</p>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="section-heading text-3xl sm:text-4xl">Five halls. One goal.</h2>
