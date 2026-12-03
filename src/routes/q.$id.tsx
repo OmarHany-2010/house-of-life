@@ -9,25 +9,9 @@ import { domainById, questionById, questionsIn } from "@/data/questions";
 import { getDesmosSolution } from "@/data/desmos-solutions";
 import { useDesk } from "@/lib/desk";
 import { playAnswerSound } from "@/lib/answer-sounds";
+import { answerMatches } from "@/lib/answer-matching";
 
 export const Route = createFileRoute("/q/$id")({ component: Problem });
-
-function numericAnswerMatches(input: string, answer: string): boolean {
-  const parse = (value: string): number | null => {
-    const normalized = value.trim().replace(/[−–]/g, "-").replace(/,/g, "");
-    const fraction = /^([+-]?\d+)\s*\/\s*([+-]?\d+)$/.exec(normalized);
-    if (fraction) {
-      const denominator = Number(fraction[2]);
-      return denominator === 0 ? null : Number(fraction[1]) / denominator;
-    }
-    const number = Number(normalized);
-    return normalized && Number.isFinite(number) ? number : null;
-  };
-  const actual = parse(input);
-  const expected = parse(answer);
-  return actual !== null && expected !== null
-    && Math.abs(actual - expected) <= 1e-8 * Math.max(1, Math.abs(expected));
-}
 
 function Problem() {
   const { id } = Route.useParams();
@@ -103,9 +87,7 @@ function Problem() {
     }
 
     const clockWasRunning = activeQuestion?.id === question.id && activeQuestion.startedAt !== null;
-    const isCorrect = question.responseType === "numeric"
-      ? numericAnswerMatches(submitted, question.answer)
-      : submitted === question.answer;
+    const isCorrect = answerMatches(submitted, question);
     if (soundEnabled) playAnswerSound(isCorrect);
     const attemptNumber = tries + 1;
     stopQuestion(question.id);

@@ -66,11 +66,28 @@ as $function$
   where learner.leaderboard_opt_in = true
   group by learner.session_id, learner.display_name
   having count(distinct attempt.question_id) filter (where attempt.correct) > 0
-  order by correct_answers desc, learner.display_name asc
-  limit 100;
+  order by correct_answers desc, learner.display_name asc, learner.session_id asc;
 $function$;
 
 revoke all on function public.get_public_leaderboard_candidates() from public;
 revoke all on function public.get_public_leaderboard_candidates() from anon;
 revoke all on function public.get_public_leaderboard_candidates() from authenticated;
 grant execute on function public.get_public_leaderboard_candidates() to service_role;
+
+-- Host-only removal: deleting the parent learner cascades to their attempts.
+create or replace function public.remove_learner_session(p_session_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $function$
+begin
+  delete from public.learners where session_id = p_session_id;
+  return found;
+end;
+$function$;
+
+revoke all on function public.remove_learner_session(uuid) from public;
+revoke all on function public.remove_learner_session(uuid) from anon;
+revoke all on function public.remove_learner_session(uuid) from authenticated;
+grant execute on function public.remove_learner_session(uuid) to service_role;

@@ -1,4 +1,5 @@
 import { sendError, supabaseFetch, type ApiRequest, type ApiResponse } from "../server/shared.js";
+import { keepHighestScorePerName } from "../src/lib/leaderboard.js";
 
 type Candidate = {
   display_name?: unknown;
@@ -46,28 +47,42 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
 
   try {
-    const response = await supabaseFetch("rpc/get_public_leaderboard_candidates", {
-      method: "POST",
-      body: "{}",
-    });
-    if (!response.ok) {
-      console.error("[api/leaderboard] Database function is unavailable:", response.status, await response.text());
-      return res.status(503).json({
-        ready: false,
-        entries: [],
-        message: "The leaderboard is being set up. Please check back soon.",
+    const candidates: Candidate[] = [];
+    const pageSize = 1000;
+    for (let pageNumber = 0; pageNumber < 100; pageNumber += 1) {
+      const start = pageNumber * pageSize;
+      const response = await supabaseFetch("rpc/get_public_leaderboard_candidates", {
+        method: "POST",
+        headers: { Range: `${start}-${start + pageSize - 1}`, "Range-Unit": "items" },
+        body: "{}",
       });
+      if (!response.ok) {
+        console.error("[api/leaderboard] Database function is unavailable:", response.status, await response.text());
+        return res.status(503).json({
+          ready: false,
+          entries: [],
+          message: "The leaderboard is being set up. Please check back soon.",
+        });
+      }
+      const page = await response.json() as unknown;
+      if (!Array.isArray(page)) throw new Error("Unexpected leaderboard database response.");
+      for (const candidate of page) candidates.push(candidate as Candidate);
+      if (page.length < pageSize) break;
+      if (pageNumber === 99) throw new Error("Leaderboard has exceeded the supported candidate limit.");
     }
 
-    const candidates = await response.json() as Candidate[];
-    const entries = candidates
+    const ranked = candidates
       .map((candidate) => {
-        const name = publicDisplayName(candidate.display_name);
+        const name = typeof candidate.display_name === "string" ? candidate.display_name : "";
         const correctAnswers = Number(candidate.correct_answers);
-        if (!name || !Number.isSafeInteger(correctAnswers) || correctAnswers < 1) return null;
+        if (!publicDisplayName(name) || !Number.isSafeInteger(correctAnswers) || correctAnswers < 1) return null;
         return { name, correctAnswers };
       })
       .filter((entry): entry is { name: string; correctAnswers: number } => entry !== null)
+      .sort((a, b) => b.correctAnswers - a.correctAnswers || a.name.localeCompare(b.name));
+    const entries = keepHighestScorePerName(ranked)
+      .map((candidate) => ({ name: publicDisplayName(candidate.name), correctAnswers: candidate.correctAnswers }))
+      .filter((entry): entry is { name: string; correctAnswers: number } => entry.name !== null)
       .sort((a, b) => b.correctAnswers - a.correctAnswers || a.name.localeCompare(b.name))
       .slice(0, 5);
 

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LockKeyhole, RefreshCw, Users } from "lucide-react";
+import { LockKeyhole, RefreshCw, Trophy, Users } from "lucide-react";
 import { Reveal } from "@/components/reveal";
+import { normalizeLearnerName } from "@/lib/leaderboard";
 
 async function readApiResponse(response: Response): Promise<any> {
   const raw = await response.text();
@@ -39,6 +40,7 @@ export function HostDashboard() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [lastUpdated, setLastUpdated] = useState("");
+  const [removingSessionId, setRemovingSessionId] = useState<string | null>(null);
 
   const loadData = useCallback(async (activeToken: string) => {
     const response = await fetch("/api/host-data", {
@@ -46,7 +48,8 @@ export function HostDashboard() {
     });
     const data = await readApiResponse(response);
     if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Could not load dashboard.");
-    setLearners(data.learners ?? []);
+    const incomingLearners = Array.isArray(data.learners) ? data.learners as Learner[] : [];
+    setLearners([...incomingLearners].sort((a, b) => new Date(b.last_seen).getTime() - new Date(a.last_seen).getTime()));
     setAttempts(data.attempts ?? []);
     setLastUpdated(new Date().toLocaleTimeString());
   }, []);
@@ -102,11 +105,74 @@ export function HostDashboard() {
     setAttempts([]);
   }
 
+  async function removeLearner(learner: Learner) {
+    const confirmed = window.confirm(
+      `Remove “${learner.display_name}”? This permanently deletes the learner record and all associated answer history.`,
+    );
+    if (!confirmed) return;
+
+    setError("");
+    setRemovingSessionId(learner.session_id);
+    try {
+      const response = await fetch("/api/host-remove-learner", {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ sessionId: learner.session_id }),
+      });
+      const data = await readApiResponse(response);
+      if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Could not remove learner.");
+      setLearners((current) => current.filter((item) => item.session_id !== learner.session_id));
+      setAttempts((current) => current.filter((item) => item.session_id !== learner.session_id));
+      setLastUpdated(new Date().toLocaleTimeString());
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not remove learner.");
+    } finally {
+      setRemovingSessionId(null);
+    }
+  }
+
+  const sessionStats = useMemo(() => {
+    const bySession = new Map<string, { attemptCount: number; attemptedQuestions: Set<string>; correctQuestions: Set<string> }>();
+    for (const attempt of attempts) {
+      let stats = bySession.get(attempt.session_id);
+      if (!stats) {
+        stats = { attemptCount: 0, attemptedQuestions: new Set(), correctQuestions: new Set() };
+        bySession.set(attempt.session_id, stats);
+      }
+      stats.attemptCount += 1;
+      stats.attemptedQuestions.add(attempt.question_id);
+      if (attempt.correct) stats.correctQuestions.add(attempt.question_id);
+    }
+    return bySession;
+  }, [attempts]);
+
   const stats = useMemo(() => {
-    const correct = attempts.filter((item) => item.correct).length;
+    const correct = Array.from(sessionStats.values()).reduce((sum, item) => sum + item.correctQuestions.size, 0);
     const active = learners.filter((item) => Date.now() - new Date(item.last_seen).getTime() < 120000).length;
     return { total: learners.length, attempts: attempts.length, correct, active };
-  }, [learners, attempts]);
+  }, [learners, attempts, sessionStats]);
+
+  const topLearners = useMemo(() => {
+    const bestByName = new Map<string, { key: string; name: string; correctAnswers: number; lastSeen: string }>();
+    for (const learner of learners) {
+      const key = normalizeLearnerName(learner.display_name);
+      const correctAnswers = sessionStats.get(learner.session_id)?.correctQuestions.size ?? 0;
+      if (!key || correctAnswers < 1) continue;
+      const candidate = { key, name: learner.display_name, correctAnswers, lastSeen: learner.last_seen };
+      const previous = bestByName.get(key);
+      if (!previous || candidate.correctAnswers > previous.correctAnswers
+        || (candidate.correctAnswers === previous.correctAnswers
+          && new Date(candidate.lastSeen).getTime() > new Date(previous.lastSeen).getTime())) {
+        bestByName.set(key, candidate);
+      }
+    }
+    return Array.from(bestByName.values())
+      .sort((a, b) => b.correctAnswers - a.correctAnswers || a.name.localeCompare(b.name))
+      .slice(0, 5);
+  }, [learners, sessionStats]);
 
   if (!token) {
     return (
@@ -154,13 +220,37 @@ export function HostDashboard() {
           ["Learners", stats.total],
           ["Recent activity", stats.active],
           ["Answer attempts", stats.attempts],
-          ["Correct answers", stats.correct],
+          ["Correct questions", stats.correct],
         ].map(([label, value]) => (
           <div key={label} className="host-stat rounded-card border border-line bg-sheet p-4">
             <p className="text-sm text-muted">{label}</p>
             <p className="mt-1 font-display text-3xl text-ink">{value}</p>
           </div>
         ))}
+      </section>
+      </Reveal>
+      <Reveal delay={110}>
+      <section className="overflow-hidden rounded-2xl border border-line bg-sheet p-5 shadow-card" aria-labelledby="host-leaderboard-title">
+        <div className="flex items-start gap-3">
+          <Trophy className="mt-1 size-5 shrink-0 text-gold" aria-hidden="true" />
+          <div>
+            <h2 id="host-leaderboard-title" className="font-display text-xl text-ink">Top five by correctly solved questions</h2>
+            <p className="mt-1 text-sm text-muted">Host-only view of all learners. Each question counts once; repeated names keep the higher score.</p>
+          </div>
+        </div>
+        {topLearners.length === 0 ? (
+          <p className="mt-4 rounded-xl border border-line bg-papyrus/60 p-4 text-sm text-muted">No learners have correctly solved a question yet.</p>
+        ) : (
+          <ol className="mt-4 grid gap-2">
+            {topLearners.map((learner, index) => (
+              <li key={learner.key} className="leaderboard-row flex items-center gap-3 rounded-xl px-3 py-3 sm:px-4">
+                <span className="leaderboard-rank" aria-label={`Rank ${index + 1}`}>{String(index + 1).padStart(2, "0")}</span>
+                <span className="min-w-0 flex-1 truncate font-semibold text-ink">{learner.name}</span>
+                <span className="shrink-0 text-sm font-bold tabular-nums text-[#1f526d]">{learner.correctAnswers} correct</span>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
       </Reveal>
       <Reveal delay={130}>
@@ -174,17 +264,24 @@ export function HostDashboard() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-papyrus text-muted"><tr><th className="p-3 font-semibold">Name</th><th className="p-3 font-semibold">Attempts</th><th className="p-3 font-semibold">Correct</th><th className="p-3 font-semibold">Accuracy</th><th className="p-3 font-semibold">Last active</th><th className="p-3 font-semibold">Joined</th></tr></thead>
+              <thead className="bg-papyrus text-muted"><tr><th className="p-3 font-semibold">Name</th><th className="p-3 font-semibold">Attempts</th><th className="p-3 font-semibold">Correct questions</th><th className="p-3 font-semibold">Accuracy</th><th className="p-3 font-semibold">Last active</th><th className="p-3 font-semibold">Joined</th></tr></thead>
               <tbody>
                 {learners.map((learner) => {
-                  const mine = attempts.filter((item) => item.session_id === learner.session_id);
-                  const correct = mine.filter((item) => item.correct).length;
-                  const accuracy = mine.length ? Math.round((correct / mine.length) * 100) : 0;
+                  const mine = sessionStats.get(learner.session_id);
+                  const correct = mine?.correctQuestions.size ?? 0;
+                  const accuracy = mine?.attemptedQuestions.size
+                    ? Math.round((correct / mine.attemptedQuestions.size) * 100)
+                    : 0;
                   const active = Date.now() - new Date(learner.last_seen).getTime() < 120000;
                   return (
                     <tr key={learner.session_id} className="border-t border-line">
-                      <td className="p-3 font-semibold text-ink">{learner.display_name}{active ? <span className="ml-2 rounded-full bg-success-bg px-2 py-1 text-xs text-success-ink">Recent</span> : null}</td>
-                      <td className="p-3 text-ink">{mine.length}</td><td className="p-3 text-ink">{correct}</td><td className="p-3 text-ink">{accuracy}%</td>
+                      <td className="p-3 font-semibold text-ink">
+                        {learner.display_name}{active ? <span className="ml-2 rounded-full bg-success-bg px-2 py-1 text-xs text-success-ink">Recent</span> : null}
+                        <button type="button" onClick={() => void removeLearner(learner)} disabled={removingSessionId !== null} aria-label={`Remove ${learner.display_name} and their answer history`} className="ml-2 inline-flex rounded border border-line px-2 py-1 text-xs font-semibold text-danger-ink transition-colors hover:bg-danger-bg disabled:cursor-not-allowed disabled:opacity-50">
+                          {removingSessionId === learner.session_id ? "Removing…" : "Remove"}
+                        </button>
+                      </td>
+                      <td className="p-3 text-ink">{mine?.attemptCount ?? 0}</td><td className="p-3 text-ink">{correct}</td><td className="p-3 text-ink">{accuracy}%</td>
                       <td className="p-3 text-muted">{new Date(learner.last_seen).toLocaleString()}</td><td className="p-3 text-muted">{new Date(learner.started_at).toLocaleDateString()}</td>
                     </tr>
                   );

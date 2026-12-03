@@ -28,8 +28,7 @@ as $function$
   where learner.leaderboard_opt_in = true
   group by learner.session_id, learner.display_name
   having count(distinct attempt.question_id) filter (where attempt.correct) > 0
-  order by correct_answers desc, learner.display_name asc
-  limit 100;
+  order by correct_answers desc, learner.display_name asc, learner.session_id asc;
 $function$;
 
 revoke all on function public.get_public_leaderboard_candidates() from public;
