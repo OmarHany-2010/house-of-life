@@ -30,3 +30,7 @@ export function saveLearnerName(name: string): LearnerIdentity {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(identity));
   return identity;
 }
+
+export function clearLearnerIdentity(): void {
+  window.localStorage.removeItem(STORAGE_KEY);
+}

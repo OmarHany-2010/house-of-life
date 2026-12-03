@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { getLearnerIdentity, saveLearnerName, type LearnerIdentity } from "@/lib/learner";
+import { clearLearnerIdentity, getLearnerIdentity, saveLearnerName, type LearnerIdentity } from "@/lib/learner";
 import { ArrowDownRight, ArrowRight, ChartColumn, Compass, Flame, Landmark, LockKeyhole, Sigma, Spline, Sparkles, Trophy } from "lucide-react";
 import { domains, questions, questionsIn } from "@/data/questions";
 import { Reveal } from "@/components/reveal";
@@ -31,6 +31,9 @@ function Home() {
   const [identityReady, setIdentityReady] = useState(false);
   const [leaderboardEntries, setLeaderboardEntries] = useState<{ name: string; correctAnswers: number }[]>([]);
   const [leaderboardState, setLeaderboardState] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [eraseDialogOpen, setEraseDialogOpen] = useState(false);
+  const [eraseBusy, setEraseBusy] = useState(false);
+  const [eraseStatus, setEraseStatus] = useState("");
 
   useEffect(() => {
     const savedIdentity = getLearnerIdentity();
@@ -94,8 +97,55 @@ function Home() {
   const solved = questions.filter((question) => attempts[question.id]?.correct).length;
   const tried = questions.filter((question) => attempts[question.id]).length;
 
+  async function eraseMyProgress() {
+    setEraseBusy(true);
+    setEraseStatus("");
+    try {
+      if (learner) {
+        const response = await fetch("/api/erase-progress", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId: learner.sessionId }),
+        });
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({})) as { error?: string };
+          throw new Error(result.error || "Could not erase your saved progress. Please try again.");
+        }
+      }
+      clearProgress();
+      clearLearnerIdentity();
+      setLearner(null);
+      setLearnerName("");
+      setEraseDialogOpen(false);
+      setEraseStatus("Your learner record and saved progress have been erased. Enter a display name to join again.");
+    } catch (error) {
+      setEraseStatus(error instanceof Error ? error.message : "Could not erase your saved progress. Please try again.");
+    } finally {
+      setEraseBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-10 sm:space-y-14">
+      {eraseDialogOpen ? (
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-[#0c202c]/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="erase-progress-title" aria-describedby="erase-progress-description">
+          <div className="egyptian-panel w-full max-w-md p-6 shadow-2xl sm:p-8">
+            <p className="eyebrow">Permanent action</p>
+            <h2 id="erase-progress-title" className="mt-2 font-display text-2xl text-ink">Erase your progress?</h2>
+            <p id="erase-progress-description" className="mt-3 text-sm leading-relaxed text-muted">
+              This permanently deletes your learner record, display name, saved practice attempts, answers, scores, timings, and leaderboard activity. It will not delete course content or anyone else’s records. You’ll return to the first-time welcome screen and can join again with a new display name.
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button type="button" disabled={eraseBusy} className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-muted transition-colors hover:bg-papyrus disabled:opacity-50" onClick={() => setEraseDialogOpen(false)}>
+                Keep my progress
+              </button>
+              <button type="button" disabled={eraseBusy} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#8f3028] px-5 text-sm font-bold text-white transition-colors hover:bg-[#71251f] disabled:opacity-50" onClick={() => void eraseMyProgress()}>
+                {eraseBusy ? "Erasing…" : "Yes, erase my progress"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       {identityReady && !learner ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-[#0c202c]/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="learner-checkin-title">
           <div className="egyptian-panel w-full max-w-md p-6 shadow-2xl sm:p-8">
@@ -103,6 +153,7 @@ function Home() {
             <p className="mt-5 eyebrow">Mastering SAT with Omar · learner check-in</p>
             <h2 id="learner-checkin-title" className="mt-2 font-display text-3xl text-ink">Welcome to practice</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">Choose a display name so your practice activity can appear in the host dashboard. Please do not enter your email, phone number, or other private information.</p>
+            {eraseStatus ? <p className="mt-3 rounded-xl border border-[#438b83]/30 bg-[#438b83]/10 p-3 text-sm text-ink" role="status">{eraseStatus}</p> : null}
             <form className="mt-6 space-y-3" onSubmit={joinPractice}>
               <label className="block text-sm font-semibold text-ink">
                 Your display name
@@ -273,6 +324,7 @@ function Home() {
                 </p>
               ) : null}
               {joinStatus ? <p className="mt-2 text-xs text-muted" role="status">{joinStatus}</p> : null}
+              {eraseStatus ? <p className="mt-2 text-xs text-muted" role="status">{eraseStatus}</p> : null}
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -285,8 +337,8 @@ function Home() {
                 Join the session
               </button>
             )}
-            <button type="button" className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-muted transition-colors hover:border-[#b88b43] hover:text-ink" onClick={clearProgress}>
-              Clear progress
+            <button type="button" className="inline-flex min-h-10 items-center rounded-full border border-[#8f3028]/40 px-4 text-sm font-semibold text-[#8f3028] transition-colors hover:bg-[#8f3028]/5" onClick={() => { setEraseStatus(""); setEraseDialogOpen(true); }}>
+              Erase my progress
             </button>
           </div>
         </section>

@@ -165,6 +165,7 @@ export const useDesk = create<DeskState>((set, get) => ({
     quizTimes: {},
     completedQuestions: [],
     activeQuestion: null,
+    ...idleTimer,
   }),
   resetQuiz: (domain, questionIds) =>
     set((state) => {
