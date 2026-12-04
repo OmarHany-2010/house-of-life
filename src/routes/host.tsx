@@ -135,16 +135,32 @@ export function HostDashboard() {
   }
 
   const sessionStats = useMemo(() => {
-    const bySession = new Map<string, { attemptCount: number; attemptedQuestions: Set<string>; correctQuestions: Set<string> }>();
+    const bySession = new Map<string, {
+      attemptCount: number;
+      attemptedQuestions: Set<string>;
+      correctQuestions: Set<string>;
+      attemptsByQuestion: Map<string, number>;
+    }>();
     for (const attempt of attempts) {
       let stats = bySession.get(attempt.session_id);
       if (!stats) {
-        stats = { attemptCount: 0, attemptedQuestions: new Set(), correctQuestions: new Set() };
+        stats = {
+          attemptCount: 0,
+          attemptedQuestions: new Set(),
+          correctQuestions: new Set(),
+          attemptsByQuestion: new Map(),
+        };
         bySession.set(attempt.session_id, stats);
       }
-      stats.attemptCount += 1;
       stats.attemptedQuestions.add(attempt.question_id);
+      stats.attemptsByQuestion.set(
+        attempt.question_id,
+        Math.max(stats.attemptsByQuestion.get(attempt.question_id) ?? 0, attempt.attempt_number),
+      );
       if (attempt.correct) stats.correctQuestions.add(attempt.question_id);
+    }
+    for (const stats of bySession.values()) {
+      stats.attemptCount = Array.from(stats.attemptsByQuestion.values()).reduce((sum, count) => sum + count, 0);
     }
     return bySession;
   }, [attempts]);
@@ -152,7 +168,8 @@ export function HostDashboard() {
   const stats = useMemo(() => {
     const correct = Array.from(sessionStats.values()).reduce((sum, item) => sum + item.correctQuestions.size, 0);
     const active = learners.filter((item) => Date.now() - new Date(item.last_seen).getTime() < 120000).length;
-    return { total: learners.length, attempts: attempts.length, correct, active };
+    const totalAttempts = Array.from(sessionStats.values()).reduce((sum, item) => sum + item.attemptCount, 0);
+    return { total: learners.length, attempts: totalAttempts, correct, active };
   }, [learners, attempts, sessionStats]);
 
   const topLearners = useMemo(() => {
