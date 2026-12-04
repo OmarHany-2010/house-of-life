@@ -1,7 +1,7 @@
-import { longVideoQuestions } from "./long-video-bank";
-import { desmosTechniqueQuestions } from "./desmos-technique-bank";
-import { frameworkPracticeQuestions } from "./framework-practice-bank";
-import { extremeQuestions } from "./extreme-questions";
+import { longVideoQuestions } from "./long-video-bank.js";
+import { desmosTechniqueQuestions } from "./desmos-technique-bank.js";
+import { frameworkPracticeQuestions } from "./framework-practice-bank.js";
+import { extremeQuestions } from "./extreme-questions.js";
 export type DomainId = "algebra" | "advanced" | "problem-solving" | "geometry" | "extreme";
 
 export type Difficulty = "easy" | "medium" | "hard" | "extreme";
