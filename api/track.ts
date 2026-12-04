@@ -40,9 +40,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return sendError(res, 502, "The server could not register the learner. Check the Vercel function log.");
     }
 
-    const attempt = await supabaseFetch("learner_attempts", {
+    const attempt = await supabaseFetch("learner_attempts?on_conflict=session_id,question_id,attempt_number", {
       method: "POST",
-      headers: { Prefer: "return=minimal" },
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
       body: JSON.stringify({
         session_id: sessionId,
         question_id: questionId,
