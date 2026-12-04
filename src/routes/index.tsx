@@ -34,6 +34,7 @@ function Home() {
   const [eraseDialogOpen, setEraseDialogOpen] = useState(false);
   const [eraseBusy, setEraseBusy] = useState(false);
   const [eraseStatus, setEraseStatus] = useState("");
+  const [progressSyncStatus, setProgressSyncStatus] = useState("");
 
   useEffect(() => {
     const savedIdentity = getLearnerIdentity();
@@ -93,7 +94,58 @@ function Home() {
   }
 
   const attempts = useDesk((state) => state.attempts);
+  const hydrated = useDesk((state) => state.hydrated);
   const clearProgress = useDesk((state) => state.clearProgress);
+
+  useEffect(() => {
+    if (!hydrated || !learner) return;
+    const savedAnswers = Object.entries(attempts)
+      .map(([questionId, attempt]) => ({
+        questionId,
+        choice: attempt.choice,
+        attemptNumber: Math.max(1, Math.min(20, Number(attempt.tries ?? 1))),
+      }))
+      .filter((answer) => typeof answer.choice === "string" && answer.choice.trim().length > 0);
+    if (!savedAnswers.length) return;
+
+    let cancelled = false;
+    async function syncSavedProgress() {
+      setProgressSyncStatus("Checking locally saved answers…");
+      const response = await fetch("/api/sync-progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: learner!.sessionId,
+          name: learner!.name,
+          answers: savedAnswers,
+        }),
+      });
+      const data = await response.json() as {
+        error?: string;
+        syncedQuestions?: number;
+        skippedQuestions?: number;
+      };
+      if (!response.ok) throw new Error(data.error || "Could not sync saved progress.");
+      if (cancelled) return;
+      const synced = Number(data.syncedQuestions ?? 0);
+      const skipped = Number(data.skippedQuestions ?? 0);
+      setProgressSyncStatus(
+        synced > 0
+          ? `Synced ${synced} saved question records to the host dashboard.${skipped ? ` ${skipped} unavailable records were skipped.` : ""}`
+          : "Your saved progress is already up to date.",
+      );
+    }
+
+    void syncSavedProgress().catch((error: unknown) => {
+      if (!cancelled) {
+        setProgressSyncStatus(error instanceof Error
+          ? `Saved progress could not sync: ${error.message}`
+          : "Saved progress could not sync. Please try again.");
+      }
+    });
+    return () => { cancelled = true; };
+  }, [attempts, hydrated, learner?.sessionId, learner?.name]);
+
   const solved = questions.filter((question) => attempts[question.id]?.correct).length;
   const tried = questions.filter((question) => attempts[question.id]).length;
 
@@ -127,6 +179,11 @@ function Home() {
 
   return (
     <div className="space-y-10 sm:space-y-14">
+      {progressSyncStatus ? (
+        <p role="status" className="rounded-xl border border-[#bd914d]/30 bg-papyrus/70 px-4 py-3 text-sm text-muted">
+          {progressSyncStatus}
+        </p>
+      ) : null}
       {eraseDialogOpen ? (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-[#0c202c]/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="erase-progress-title" aria-describedby="erase-progress-description">
           <div className="egyptian-panel w-full max-w-md p-6 shadow-2xl sm:p-8">
